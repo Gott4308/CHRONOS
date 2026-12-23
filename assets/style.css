@@ -17,7 +17,7 @@
   --display:'Cinzel','Cormorant Garamond',Georgia,serif;
   --gothic:'Cinzel Decorative','Cinzel',Georgia,serif;
   --sidebar-width:258px;
-  --gothic-panel:linear-gradient(145deg,rgba(28,23,31,.97),rgba(15,13,19,.98))
+  --gothic-panel:linear-gradient(145deg,rgba(20,17,24,.95),rgba(15,13,19,.94))
 }
 
 *,*::before,*::after {
@@ -38,7 +38,7 @@ body {
   margin:0;
   overflow-x:clip;
   color:var(--text);
-  background:radial-gradient(ellipse at 48% -15%,rgba(108,38,45,.2),transparent 50%),radial-gradient(ellipse at 85% 4%,rgba(137,101,55,.1),transparent 30%),radial-gradient(ellipse at 50% 50%,transparent 42%,rgba(0,0,0,.62) 100%),#09080b;
+  background:radial-gradient(ellipse at 50% -8%,rgba(139,30,36,.24),transparent 43%),radial-gradient(ellipse at 76% 8%,rgba(200,169,110,.12),transparent 27%),radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0) 28%,rgba(0,0,0,.42) 72%,rgba(0,0,0,.78) 100%),#09080b;
   background-attachment:fixed;
   font:400 13px/1.55 var(--sans);
   -webkit-font-smoothing:antialiased
@@ -50,8 +50,27 @@ body::before {
   inset:0;
   pointer-events:none;
   content:"";
-  opacity:.14;
-  background-image:repeating-linear-gradient(45deg,transparent 0 54px,rgba(200,169,110,.1) 54px 55px,transparent 55px 108px),repeating-linear-gradient(-45deg,transparent 0 54px,rgba(200,169,110,.1) 54px 55px,transparent 55px 108px)
+  opacity:.035;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)'/%3E%3C/svg%3E");
+  background-size:180px 180px
+}
+
+.chronos-watermark {
+  position:fixed;
+  z-index:0;
+  top:-145px;
+  right:-130px;
+  width:min(750px,86vw);
+  height:min(750px,86vw);
+  opacity:.06;
+  pointer-events:none;
+  transform-origin:center;
+  animation:chronosSlowSpin 180s linear infinite;
+  filter:drop-shadow(0 0 34px rgba(139,30,36,.12))
+}
+
+@keyframes chronosSlowSpin {
+  to { transform:rotate(360deg) }
 }
 
 button,input,select,textarea {
@@ -499,11 +518,13 @@ h1,h2,h3,h4,h5,h6 {
   border:1px solid var(--line);
   border-radius:2px;
   background:var(--gothic-panel);
+  -webkit-backdrop-filter:blur(6px);
+  backdrop-filter:blur(6px);
   box-shadow:inset 0 0 0 1px rgba(8,7,10,.9),inset 0 0 0 5px rgba(200,169,110,.06),0 12px 30px rgba(0,0,0,.44)
 }
 
 .stat,.dashboard-panel,.panel,.franchise-stat,.western-game,.gta-caseboard,.gta-file,.game-detail-facts,.game-detail-notes {
-  background-image:linear-gradient(var(--gold),var(--gold)),linear-gradient(var(--gold),var(--gold)),linear-gradient(var(--gold),var(--gold)),linear-gradient(var(--gold),var(--gold)),linear-gradient(var(--gold),var(--gold)),linear-gradient(var(--gold),var(--gold)),linear-gradient(var(--gold),var(--gold)),linear-gradient(var(--gold),var(--gold)),radial-gradient(ellipse at 50% 20%,rgba(62,44,52,.45),rgba(20,17,24,.98) 66%);
+  background-image:linear-gradient(var(--gold),var(--gold)),linear-gradient(var(--gold),var(--gold)),linear-gradient(var(--gold),var(--gold)),linear-gradient(var(--gold),var(--gold)),linear-gradient(var(--gold),var(--gold)),linear-gradient(var(--gold),var(--gold)),linear-gradient(var(--gold),var(--gold)),linear-gradient(var(--gold),var(--gold)),radial-gradient(ellipse at 50% 20%,rgba(62,44,52,.45),rgba(15,13,19,.94) 66%);
   background-repeat:no-repeat;
   background-size:14px 1px,1px 14px,14px 1px,1px 14px,14px 1px,1px 14px,14px 1px,1px 14px,auto;
   background-position:left 5px top 5px,left 5px top 5px,right 5px top 5px,right 5px top 5px,left 5px bottom 5px,left 5px bottom 5px,right 5px bottom 5px,right 5px bottom 5px,center
@@ -1146,7 +1167,9 @@ select option,.directory-select select option {
   min-height:100%;
   border:1px solid var(--line);
   border-radius:2px;
-  background:var(--surface);
+  background:rgba(15,13,19,.94);
+  -webkit-backdrop-filter:blur(6px);
+  backdrop-filter:blur(6px);
   box-shadow:inset 0 0 0 1px rgba(8,7,10,.85),inset 0 0 0 5px rgba(200,169,110,.055),0 10px 27px rgba(0,0,0,.5);
   transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease
 }
@@ -2664,6 +2687,10 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 }
 
 @media(prefers-reduced-motion:reduce) {
+  .chronos-watermark {
+    animation:none
+  }
+
   *,*::before,*::after {
     scroll-behavior:auto!important;
     transition-duration:.01ms!important

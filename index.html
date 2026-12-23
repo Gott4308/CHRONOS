@@ -8,6 +8,27 @@
 <link rel="stylesheet" href="assets/style.css?v=gothic-unified-1">
 </head>
 <body data-theme="default">
+<svg class="chronos-watermark" viewBox="0 0 600 600" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<radialGradient id="chronosDialGlow"><stop offset="0" stop-color="#8b1e24" stop-opacity=".24"/><stop offset="1" stop-color="#8b1e24" stop-opacity="0"/></radialGradient>
+<path id="chronosDialPetal" d="M300 98C330 146 335 207 300 252C265 207 270 146 300 98Z"/>
+</defs>
+<circle cx="300" cy="300" r="285" fill="url(#chronosDialGlow)"/>
+<g fill="none" stroke="#c8a96e" stroke-width="1.15" opacity=".8">
+<circle cx="300" cy="300" r="278"/><circle cx="300" cy="300" r="260"/><circle cx="300" cy="300" r="229" stroke-dasharray="2 9"/><circle cx="300" cy="300" r="190"/><circle cx="300" cy="300" r="122"/><circle cx="300" cy="300" r="48"/>
+<path d="M300 17V65M300 535V583M17 300H65M535 300H583M100 100L134 134M466 466L500 500M100 500L134 466M466 134L500 100"/>
+<path d="M300 68V91M300 509V532M68 300H91M509 300H532" stroke-width="2"/>
+</g>
+<g fill="none" stroke="#8b1e24" stroke-width="1.5" opacity=".62">
+<use href="#chronosDialPetal"/><use href="#chronosDialPetal" transform="rotate(45 300 300)"/><use href="#chronosDialPetal" transform="rotate(90 300 300)"/><use href="#chronosDialPetal" transform="rotate(135 300 300)"/><use href="#chronosDialPetal" transform="rotate(180 300 300)"/><use href="#chronosDialPetal" transform="rotate(225 300 300)"/><use href="#chronosDialPetal" transform="rotate(270 300 300)"/><use href="#chronosDialPetal" transform="rotate(315 300 300)"/>
+<path d="M300 111L327 273L489 300L327 327L300 489L273 327L111 300L273 273Z"/>
+</g>
+<g fill="#d4b979" font-family="Georgia,serif" font-size="17" text-anchor="middle" opacity=".88">
+<text x="300" y="83">XII</text><text x="409" y="112">I</text><text x="488" y="191">II</text><text x="520" y="306">III</text><text x="488" y="421">IV</text><text x="409" y="500">V</text><text x="300" y="529">VI</text><text x="191" y="500">VII</text><text x="112" y="421">VIII</text><text x="80" y="306">IX</text><text x="112" y="191">X</text><text x="191" y="112">XI</text>
+</g>
+<g fill="none" stroke="#e1c98f" stroke-width="1.3" opacity=".9"><path d="M300 205L317 283L395 300L317 317L300 395L283 317L205 300L283 283Z"/><path d="M300 246L312 288L354 300L312 312L300 354L288 312L246 300L288 288Z"/></g>
+<path d="M300 272L328 300L300 328L272 300Z" fill="#8b1e24" fill-opacity=".72" stroke="#e1c98f" stroke-width="1.2"/>
+</svg>
 <div class="app">
 <aside class="sidebar"><div class="brand"><img class="brand-mark" src="assets/chronos-emblem.svg" alt="" aria-hidden="true"><div class="brand-copy"><div class="brand-name">CHRONOS</div><div class="brand-sub">TIME · GAMES · HISTORY</div></div><button id="sidebar-toggle" class="sidebar-toggle" type="button" onclick="toggleSidebar()" aria-label="Свернуть боковую панель" aria-pressed="false">‹</button></div>
 <div class="sidebar-scroll"><div class="nav-label">LIBRARY</div><nav class="nav"><button id="nav-home" class="active" onclick="showPage('home')"><span class="ico">⌂</span><span class="nav-text">Главная · статистика</span></button><button id="nav-series" onclick="showPage('directory')"><span class="ico">▤</span><span class="nav-text">Все серии</span></button><button id="nav-library" onclick="showPage('library')"><span class="ico">▦</span><span class="nav-text">Библиотека</span></button><button id="nav-favorites" onclick="showPage('favorites')"><span class="ico">✦</span><span class="nav-text">Избранное</span></button></nav><div class="nav-label series-nav-label">FRANCHISES</div><nav class="franchise-nav" id="franchise-nav"></nav></div>
