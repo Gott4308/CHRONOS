@@ -407,7 +407,7 @@ body.sidebar-collapsed .franchise-nav i {
   gap:8px
 }
 
-.btn,.collection-tools button,.collection-card-actions button,.gta-file-actions button,.game-row-actions button,.dialog-actions button,.detail-actions button,.sidebar-toggle {
+.btn,.collection-tools button,.collection-card-actions button,.series-file-actions button,.dialog-actions button,.detail-actions button,.sidebar-toggle {
   border-radius:2px;
   border-color:rgba(200,169,110,.36);
   color:#dfcfad;
@@ -429,14 +429,14 @@ body.sidebar-collapsed .franchise-nav i {
   text-align:center
 }
 
-.btn:hover,.collection-tools button:hover,.collection-card-actions button:hover,.gta-file-actions button:hover,.game-row-actions button:hover,.dialog-actions button:hover,.detail-actions button:hover,.sidebar-toggle:hover {
+.btn:hover,.collection-tools button:hover,.collection-card-actions button:hover,.series-file-actions button:hover,.dialog-actions button:hover,.detail-actions button:hover,.sidebar-toggle:hover {
   transform:translateY(-1px);
   border-color:var(--gold-light);
   color:#fff0ca;
   box-shadow:0 0 14px rgba(200,169,110,.16),0 6px 16px rgba(0,0,0,.34)
 }
 
-.btn:active,.collection-tools button:active,.collection-card-actions button:active,.gta-file-actions button:active,.game-row-actions button:active,.dialog-actions button:active,.detail-actions button:active {
+.btn:active,.collection-tools button:active,.collection-card-actions button:active,.series-file-actions button:active,.dialog-actions button:active,.detail-actions button:active {
   transform:translateY(1px)
 }
 
@@ -524,7 +524,7 @@ h1,h2,h3,h4,h5,h6 {
   margin:30px 0 22px
 }
 
-.stat,.dashboard-panel,.panel,.franchise-caseboard,.western-game,.gta-file,.game-detail-facts,.game-detail-notes {
+.stat,.dashboard-panel,.panel,.franchise-caseboard,.series-file,.game-detail-facts,.game-detail-notes {
   position:relative;
   min-width:0;
   border:1px solid var(--line);
@@ -533,7 +533,7 @@ h1,h2,h3,h4,h5,h6 {
   box-shadow:inset 0 0 0 4px rgba(200,169,110,.06),0 10px 24px rgba(0,0,0,.42)
 }
 
-.stat,.dashboard-panel,.panel,.franchise-caseboard,.western-game,.gta-file,.game-detail-facts,.game-detail-notes {
+.stat,.dashboard-panel,.panel,.franchise-caseboard,.series-file,.game-detail-facts,.game-detail-notes {
   background-image:linear-gradient(var(--gold),var(--gold)),linear-gradient(var(--gold),var(--gold)),linear-gradient(var(--gold),var(--gold)),linear-gradient(var(--gold),var(--gold)),linear-gradient(var(--gold),var(--gold)),linear-gradient(var(--gold),var(--gold)),linear-gradient(var(--gold),var(--gold)),linear-gradient(var(--gold),var(--gold)),radial-gradient(ellipse at 50% 20%,rgba(62,44,52,.45),rgba(15,13,19,.94) 66%);
   background-repeat:no-repeat;
   background-size:14px 1px,1px 14px,14px 1px,1px 14px,14px 1px,1px 14px,14px 1px,1px 14px,auto;
@@ -1411,183 +1411,46 @@ select option,.directory-select select option {
   overflow-wrap:anywhere
 }
 
-.archive-heading {
-  display:flex;
-  align-items:end;
-  justify-content:space-between;
-  gap:15px;
-  margin:0 0 14px;
-  padding-bottom:12px;
-  border-bottom:1px solid rgba(200,169,110,.18)
+.gta-page .franchise-title {
+  white-space:nowrap;
+  font-size:clamp(24px,4.2vw,48px);
+  word-spacing:.12em
 }
 
-.archive-heading h2 {
-  margin:5px 0 0;
-  font:600 24px/1.2 var(--serif)
-}
-
-.archive-heading p {
-  max-width:410px;
-  margin:0;
-  color:var(--muted);
-  font-size:9px;
-  line-height:1.6;
-  text-align:right
-}
-
-.western-list {
-  display:grid;
-  gap:10px
-}
-
-.western-game {
-  display:grid;
-  content-visibility:auto;
-  contain-intrinsic-size:auto 260px;
-  grid-template-columns:48px minmax(230px,.95fr) minmax(390px,1.15fr);
-  grid-template-areas:"number info controls";
-  align-items:center;
-  gap:13px;
-  padding:14px 16px;
-  transition:transform .18s ease,opacity .18s ease
-}
-
-.western-game:hover,.gta-file:hover {
-  transform:translateY(-2px);
-  border-color:var(--line-strong);
-  box-shadow:inset 0 0 0 4px rgba(200,169,110,.1),0 12px 24px rgba(0,0,0,.5)
-}
-
-.wanted-number {
-  grid-area:number;
-  display:grid;
-  place-items:center;
-  width:42px;
-  height:42px;
-  border:1px solid rgba(200,169,110,.52);
-  color:var(--gold-light);
-  font:600 15px/1 var(--display);
-  font-variant-numeric:lining-nums tabular-nums;
-  transform:rotate(-2deg)
-}
-
-.western-game-info {
-  grid-area:info;
-  min-width:0
-}
-
-.western-name {
-  color:#eadcc2;
-  font:700 14px/1.25 var(--serif);
-  font-variant-numeric:lining-nums tabular-nums;
-  overflow-wrap:anywhere
-}
-
-.western-detail {
-  margin-top:5px;
-  color:var(--muted);
-  font:8px/1.6 'DM Mono',monospace;
-  overflow-wrap:anywhere
-}
-
-.game-row-actions,.gta-file-actions,.detail-actions {
-  display:flex;
-  flex-wrap:wrap;
-  gap:6px;
-  margin-top:8px
-}
-
-.game-row-actions button {
-  display:inline-grid;
-  place-items:center;
-  width:27px;
-  height:26px;
-  padding:0;
-  border:1px solid rgba(200,169,110,.3);
-  font-size:12px
-}
-
-.game-row-actions button.is-favorite,.gta-file-actions button.is-favorite {
-  color:var(--gold-light);
-  border-color:var(--gold)
-}
-
-.western-controls {
-  grid-area:controls;
-  display:grid;
-  grid-template-columns:minmax(0,1.45fr) minmax(112px,.8fr) minmax(82px,.58fr);
-  align-items:end;
-  gap:8px;
-  min-width:0
-}
-
-.western-field {
-  min-width:0
-}
-
-.western-field label {
-  display:block;
-  min-height:22px;
-  margin-bottom:4px;
-  color:var(--muted);
-  font:7px/1.4 'DM Mono',monospace;
-  letter-spacing:.06em;
-  overflow-wrap:anywhere
-}
-
-.western-field select,.western-field input,.gta-file-controls input,.gta-file-controls select {
-  display:block;
-  width:100%;
-  min-width:0;
-  height:36px;
-  padding:0 8px;
-  border:1px solid rgba(200,169,110,.3);
-  border-radius:1px;
-  color:var(--text);
-  background:#100d12;
-  font:9px/1.2 var(--sans)
-}
-
-.western-field input,.gta-file-controls input {
-  text-align:center;
-  font-variant-numeric:lining-nums tabular-nums
-}
-
-.western-notes {
+.series-notes {
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
   gap:12px;
   margin-top:23px
 }
 
-.western-note {
+.series-note {
   position:relative;
   min-width:0;
   padding:17px
 }
 
-.western-note>* {
+.series-note>* {
   position:relative;
   z-index:1
 }
 
-.western-note h3 {
+.series-note h3 {
   margin:0 0 8px;
   color:var(--gold-light);
   font:600 17px/1.2 var(--serif)
 }
 
-.western-note p {
+.series-note p {
   margin:0;
   color:#b8ad9f;
   font-size:10px;
   line-height:1.7
 }
 
-/* Shared franchise caseboard and GTA chronology. */
-.gta-layout {
-  display:grid;
-  gap:22px;
+/* Shared franchise summary and dossier cards. */
+.series-chronology {
+  display:block;
   margin:18px 0 28px
 }
 
@@ -1623,7 +1486,7 @@ select option,.directory-select select option {
   letter-spacing:.1em
 }
 
-.franchise-caseboard-label span:first-child,.gta-overline {
+.franchise-caseboard-label span:first-child {
   color:var(--gold-light)
 }
 
@@ -1717,7 +1580,7 @@ select option,.directory-select select option {
   transition:width .3s ease
 }
 
-.gta-chronology-head {
+.series-chronology-head {
   display:flex;
   align-items:end;
   justify-content:space-between;
@@ -1725,50 +1588,64 @@ select option,.directory-select select option {
   margin:0 0 14px
 }
 
-.gta-chronology-head h2 {
+.series-chronology-head h2 {
   margin:5px 0 0;
   font:600 24px/1.2 var(--serif)
 }
 
-.gta-game-grid {
+.series-game-count {
+  flex:0 0 auto;
+  color:var(--muted);
+  font:8px/1.5 'DM Mono',monospace;
+  letter-spacing:.08em
+}
+
+.series-file-list {
   display:grid;
   grid-template-columns:1fr;
   gap:10px
 }
 
-.gta-file {
+.series-file {
   display:grid;
   content-visibility:auto;
-  contain-intrinsic-size:auto 260px;
+  contain-intrinsic-size:auto 220px;
   grid-template-columns:62px minmax(0,1fr);
-  gap:14px;
+  gap:12px 14px;
   padding:14px;
   transition:transform .18s ease,opacity .18s ease
 }
 
-.gta-file-index {
+.series-file:hover {
+  transform:translateY(-2px);
+  border-color:var(--line-strong);
+  box-shadow:inset 0 0 0 4px rgba(200,169,110,.1),0 12px 24px rgba(0,0,0,.5)
+}
+
+.series-file-index {
   display:flex;
   flex-direction:column;
   align-items:flex-start;
   min-width:0;
+  min-height:82px;
   padding-right:10px;
   border-right:1px solid rgba(200,169,110,.2);
   color:var(--muted)
 }
 
-.gta-file-index span {
+.series-file-index span {
   font:7px/1.4 'DM Mono',monospace;
   letter-spacing:.12em
 }
 
-.gta-file-index strong {
+.series-file-index strong {
   margin-top:5px;
   color:var(--gold-light);
   font:700 26px/1.15 var(--display);
   font-variant-numeric:lining-nums tabular-nums
 }
 
-.gta-file-index b {
+.series-file-index b {
   margin-top:auto;
   padding-top:8px;
   color:#a4998b;
@@ -1776,11 +1653,13 @@ select option,.directory-select select option {
   font-weight:400
 }
 
-.gta-file-content {
-  min-width:0
+.series-file-content {
+  grid-column:2;
+  min-width:0;
+  align-self:center
 }
 
-.gta-file-era {
+.series-file-era {
   overflow:hidden;
   color:var(--gold);
   font:7px/1.4 'DM Mono',monospace;
@@ -1789,7 +1668,7 @@ select option,.directory-select select option {
   white-space:nowrap
 }
 
-.gta-file-content h3 {
+.series-file-content h3 {
   margin:6px 0 4px;
   color:#eadcc2;
   font:700 17px/1.2 var(--serif);
@@ -1797,41 +1676,69 @@ select option,.directory-select select option {
   overflow-wrap:anywhere
 }
 
-.gta-file-platforms {
+.series-file-platforms {
   color:var(--muted);
   font:8px/1.5 'DM Mono',monospace;
   overflow-wrap:anywhere
 }
 
-.gta-file-controls {
+.series-file-controls {
+  grid-column:1/-1;
   display:grid;
-  grid-template-columns:minmax(0,1fr) minmax(115px,.85fr) minmax(82px,.6fr);
+  grid-template-columns:minmax(0,1.3fr) minmax(112px,.85fr) minmax(82px,.6fr);
   align-items:end;
-  gap:7px;
-  margin-top:12px
+  gap:8px;
+  margin-top:0
 }
 
-.gta-file-controls label {
+.series-file-controls label {
   display:block;
   min-width:0;
+  min-height:36px;
   color:var(--muted);
   font:8px/1.4 var(--sans);
   overflow-wrap:anywhere
 }
 
-.gta-file-controls label select,.gta-file-controls label input {
-  margin-top:4px
+.series-file-controls select,.series-file-controls input {
+  display:block;
+  width:100%;
+  min-width:0;
+  height:36px;
+  margin-top:4px;
+  padding:0 8px;
+  border:1px solid rgba(200,169,110,.3);
+  border-radius:1px;
+  color:var(--text);
+  background:#100d12;
+  font:9px/1.2 var(--sans)
 }
 
-.gta-file-actions {
-  margin-top:9px
+.series-file-controls input {
+  text-align:center;
+  font-variant-numeric:lining-nums tabular-nums
 }
 
-.gta-file-actions button {
-  min-height:30px;
-  padding:5px 8px;
+.series-file-actions {
+  grid-column:1/-1;
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px;
+  margin-top:0;
+  padding-top:10px;
+  border-top:1px solid rgba(200,169,110,.16)
+}
+
+.series-file-actions button {
+  min-height:32px;
+  padding:6px 10px;
   border:1px solid rgba(200,169,110,.28);
-  font-size:8px
+  font:9px/1.25 var(--sans)
+}
+
+.series-file-actions button.is-favorite {
+  color:var(--gold-light);
+  border-color:rgba(200,169,110,.58)
 }
 
 /* Individual game details and edit dialog. */
@@ -2076,19 +1983,6 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 
 }
 
-@media(max-width:1279px) {
-  .series-page .western-game {
-    grid-template-columns:48px minmax(0,1fr);
-    grid-template-areas:"number info" "number controls";
-    align-items:start
-  }
-
-  .series-page .western-controls {
-    grid-template-columns:minmax(0,1.35fr) minmax(110px,.8fr) minmax(82px,.6fr)
-  }
-
-}
-
 @media(max-width:1080px) {
   :root {
     --sidebar-width:230px
@@ -2223,7 +2117,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     max-width:440px
   }
 
-  .western-notes {
+  .series-notes {
     grid-template-columns:1fr
   }
 
@@ -2362,29 +2256,9 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     font-size:clamp(27px,7.5vw,38px)
   }
 
-  .archive-heading {
-    align-items:flex-start;
-    flex-direction:column;
-    gap:7px
-  }
-
-  .archive-heading p {
-    text-align:left
-  }
-
-  .series-page .western-game {
-    grid-template-columns:34px minmax(0,1fr);
-    gap:9px;
-    padding:12px 10px
-  }
-
-  .series-page .western-controls {
-    grid-template-columns:minmax(0,1.3fr) minmax(90px,.85fr);
-    gap:8px
-  }
-
-  .series-page .western-controls .status {
-    grid-column:1/-1
+  .gta-page .franchise-title {
+    white-space:normal;
+    font-size:clamp(23px,6vw,32px)
   }
 
   .franchise-caseboard {
@@ -2410,25 +2284,21 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     font-size:21px
   }
 
-  .gta-chronology-head {
+  .series-chronology-head {
     align-items:flex-start;
     flex-direction:column;
     gap:5px
   }
 
-  .gta-file {
+  .series-file {
     grid-template-columns:46px minmax(0,1fr);
     gap:10px;
     padding:12px 10px
   }
 
-  .gta-file-controls {
-    grid-template-columns:repeat(2,minmax(0,1fr));
+  .series-file-controls {
+    grid-template-columns:repeat(3,minmax(0,1fr));
     gap:7px
-  }
-
-  .gta-control-status {
-    grid-column:1/-1
   }
 
   .game-detail-hero {
@@ -2471,6 +2341,14 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 }
 
 @media(max-width:520px) {
+  .series-file-controls {
+    grid-template-columns:repeat(2,minmax(0,1fr))
+  }
+
+  .series-control-status {
+    grid-column:1/-1
+  }
+
   .sidebar {
     position:sticky;
     inset:0 0 auto;
@@ -2601,6 +2479,6 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 }
 
 /* Apply lining, tabular figures after heading font shorthands for every game name. */
-h1,h2,h3,h4,h5,h6,.page-title,.franchise-title,.western-name,.collection-title-button {
+h1,h2,h3,h4,h5,h6,.page-title,.franchise-title,.collection-title-button {
   font-variant-numeric:lining-nums tabular-nums
 }

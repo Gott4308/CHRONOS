@@ -140,15 +140,10 @@ function toggleSidebar(){
 function loadFranchise(id){
   if(!franchises[id])id='coj';
   activeFranchise=id;games=getGames();const f=franchises[id];
-  const gta=id==='gta';
   const seriesPage=document.getElementById('series-page');
   seriesPage.classList.remove(...franchiseOrder.map(franchiseId=>`${franchiseId}-page`));
   seriesPage.classList.add(`${id}-page`);
   seriesPage.dataset.visualStyle=franchiseVisualStyles[id]||'chronicle';
-  document.getElementById('gta-layout').classList.toggle('hidden',!gta);
-  document.querySelector('.archive-heading').classList.toggle('hidden',gta);
-  document.getElementById('game-list').classList.toggle('hidden',gta);
-  document.querySelector('.western-notes').classList.toggle('hidden',gta);
   document.body.dataset.theme=f.theme;applyFranchiseTheme(f);
   document.getElementById('franchise-hero').className='franchise-hero '+f.theme;
   document.getElementById('franchise-hero').style.backgroundImage=`linear-gradient(90deg,rgba(7,10,14,.91),rgba(7,10,14,.42) 48%,rgba(7,10,14,.08)),linear-gradient(0deg,rgba(5,7,10,.72),transparent 70%),url("${new URL(getFranchiseArtwork(id),document.baseURI).href}")`;
@@ -159,6 +154,8 @@ function loadFranchise(id){
   document.getElementById('franchise-subtitle').textContent=tagline.length>=20?tagline:f.name;
   document.getElementById('franchise-description').textContent=f.description;
   document.getElementById('franchise-stamp').textContent=f.stamp;
+  document.getElementById('series-list-kicker').textContent='RELEASE CHRONOLOGY';
+  document.getElementById('series-list-title').textContent='Хроника серии';
   document.getElementById('note-title').textContent='Записи из архива';
   document.getElementById('note-copy').textContent=f.note;
   document.getElementById('crumb-current').textContent=f.name.toUpperCase();
@@ -215,17 +212,26 @@ function renderFranchiseStats(){
   document.getElementById('series-progress-bar').style.width=`${count.progress}%`;
 }
 function renderGames(){
-  document.getElementById('game-list').innerHTML=games.map((game,index)=>`<article class="western-game"><div class="wanted-number">${String(index+1).padStart(2,'0')}</div><div class="western-game-info"><div class="western-name">${escapeHtml(game.name)}</div><div class="western-detail">${escapeHtml(game.year)} &nbsp;·&nbsp; ${escapeHtml(game.order)}<br>${escapeHtml(game.platforms)}</div><div class="game-row-actions"><button type="button" class="${game.favorite?'is-favorite':''}" onclick="toggleFavorite('${activeFranchise}',${game.id})" aria-label="${game.favorite?'Убрать из избранного':'Добавить в избранное'}">${game.favorite?'★':'✦'}</button><button type="button" onclick="openGameDialog(${game.id},'${activeFranchise}')" aria-label="Редактировать ${escapeHtml(game.name)}">✎</button><button type="button" onclick="deleteGame(${game.id},'${activeFranchise}')" aria-label="Удалить ${escapeHtml(game.name)}">×</button></div></div><div class="western-controls"><div class="western-field status"><label for="status-${game.id}">СТАТУС ПРОХОЖДЕНИЯ</label><select id="status-${game.id}" aria-label="Статус ${escapeHtml(game.name)}" onchange="updateGame(${game.id},'status',this.value)">${statuses.map(status=>`<option ${game.status===status?'selected':''}>${status}</option>`).join('')}</select></div><div class="western-field rating"><label for="rating-${game.id}">ОЦЕНКА</label>${renderRatingSelect(game,'rating-'+game.id,'Оценка '+game.name)}</div><div class="western-field hours"><label for="hours-${game.id}">ЧАСЫ</label><input id="hours-${game.id}" type="number" min="0" step="0.5" placeholder="0" value="${escapeHtml(game.hours)}" onchange="updateGame(${game.id},'hours',this.value)"></div></div></article>`).join('');
-  renderGtaGames();
-}
-function renderGtaGames(){
-  const gtaGames=franchiseGames.gta||[];
-  document.getElementById('gta-game-grid').innerHTML=gtaGames.map((game,index)=>`<article class="gta-file"><div class="gta-file-index"><span>FILE</span><strong>${String(index+1).padStart(2,'0')}</strong><b>${escapeHtml(game.year)}</b></div><div class="gta-file-content"><div class="gta-file-era">${escapeHtml(game.order)}</div><h3>${escapeHtml(game.name)}</h3><div class="gta-file-platforms">${escapeHtml(game.platforms)}</div><div class="gta-file-controls"><label class="gta-control-status">Статус<select id="gta-status-${game.id}" aria-label="Статус ${escapeHtml(game.name)}" onchange="updateGame(${game.id},'status',this.value)">${statuses.map(status=>`<option ${game.status===status?'selected':''}>${status}</option>`).join('')}</select></label><label>Оценка${renderRatingSelect(game,'gta-rating-'+game.id,'Оценка '+game.name)}</label><label>Часы<input id="gta-hours-${game.id}" type="number" min="0" step="0.5" placeholder="0" value="${escapeHtml(game.hours)}" aria-label="Время игры ${escapeHtml(game.name)}" onchange="updateGame(${game.id},'hours',this.value)"></label></div><div class="gta-file-actions"><button type="button" class="${game.favorite?'is-favorite':''}" onclick="toggleFavorite('gta',${game.id})">${game.favorite?'★ В избранном':'✦ В избранное'}</button><button type="button" onclick="openGameDialog(${game.id},'gta')">Редактировать</button><button type="button" onclick="deleteGame(${game.id},'gta')">Удалить</button></div></div></article>`).join('');
+  const host=document.getElementById('series-game-list');
+  host.innerHTML=games.map((game,index)=>`
+    <article class="series-file">
+      <div class="series-file-index"><span>FILE</span><strong>${String(index+1).padStart(2,'0')}</strong><b>${game.year?escapeHtml(game.year):'—'}</b></div>
+      <div class="series-file-content"><div class="series-file-era">${escapeHtml(game.order||'ЗАПИСЬ СЕРИИ')}</div><h3>${escapeHtml(game.name)}</h3><div class="series-file-platforms">${escapeHtml(game.platforms||'Платформы не указаны')}</div></div>
+      <div class="series-file-controls">
+        <label class="series-control-status">Статус<select id="status-${game.id}" aria-label="Статус ${escapeHtml(game.name)}" onchange="updateGame(${game.id},'status',this.value)">${statuses.map(status=>`<option ${game.status===status?'selected':''}>${status}</option>`).join('')}</select></label>
+        <label>Оценка${renderRatingSelect(game,'rating-'+game.id,'Оценка '+game.name)}</label>
+        <label>Часы<input id="hours-${game.id}" type="number" min="0" step="0.5" placeholder="0" value="${escapeHtml(game.hours)}" aria-label="Время игры ${escapeHtml(game.name)}" onchange="updateGame(${game.id},'hours',this.value)"></label>
+      </div>
+      <div class="series-file-actions"><button type="button" class="${game.favorite?'is-favorite':''}" aria-pressed="${game.favorite}" onclick="toggleFavorite('${activeFranchise}',${game.id})">${game.favorite?'★ В избранном':'✦ В избранное'}</button><button type="button" onclick="openGameDialog(${game.id},'${activeFranchise}')">Редактировать</button><button type="button" onclick="deleteGame(${game.id},'${activeFranchise}')">Удалить</button></div>
+    </article>`).join('');
+  const count=games.length;
+  const form=new Intl.PluralRules('ru').select(count);
+  const recordWord={one:'ЗАПИСЬ',few:'ЗАПИСИ',many:'ЗАПИСЕЙ',other:'ЗАПИСИ'}[form];
+  document.getElementById('series-game-count').textContent=`${count} ${recordWord}`;
 }
 function updateGame(id,key,value){
   const game=games.find(item=>item.id===id);if(!game)return;
-  const fieldPrefix=activeFranchise==='gta'?'gta-':'';
-  const field=document.getElementById(`${fieldPrefix}${key}-${id}`);
+  const field=document.getElementById(`${key}-${id}`);
   const restoreField=()=>{if(field)field.value=game[key]??''};
   if(key==='status'&&!statuses.includes(value)){showToast('Неизвестный статус');restoreField();return}
   if(key==='rating'&&value!==''&&!ratingLabels.includes(value)){showToast('Выбери: Хорошо, Нормально или Плохо');restoreField();return}
