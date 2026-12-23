@@ -13,6 +13,8 @@ let gameReturnPage='library';
 let gameReturnFranchise='coj';
 let detailGameId=null;
 let detailFranchiseId='coj';
+let seriesSearchTimer=0;
+let collectionSearchTimer=0;
 const franchiseArtwork={coj:'assets/coj-frontier-clean.png',gta:'assets/gta-night-drive.png',witcher:'assets/witcher-continent.png',doom:'assets/doom-mars-gate.png',fallout:'assets/fallout-wasteland.png',ac:'assets/assassins-rooftops.png',re:'assets/resident-evidence.png',rdr:'assets/rdr-frontier.png',farcry:'assets/farcry-outpost.png',sevenDays:'assets/series-7-days.png',battlefield:'assets/series-battlefield.png',ark:'assets/series-ark.png',bioshock:'assets/series-bioshock.png',borderlands:'assets/series-borderlands.png',callOfDuty:'assets/series-call-of-duty.png',counterStrike:'assets/series-counter-strike.png',dayOfDefeat:'assets/series-day-of-defeat.png',dayz:'assets/series-dayz.png',deadIsland:'assets/series-dead-island.png',deepRock:'assets/series-deep-rock.png',halfLife:'assets/series-half-life.png',metro:'assets/series-metro.png',mountBlade:'assets/series-mount-blade.png',elderScrolls:'assets/series-elder-scrolls.png',walkingDead:'assets/series-walking-dead.png',middleEarth:'assets/series-middle-earth.png',slayTheSpire:'assets/series-slay-spire.png',other:'assets/series-other.png'};
 const franchiseDisplayFonts={coj:"'Roboto Slab',Georgia,serif",gta:"'Barlow Condensed','Arial Narrow',sans-serif",witcher:"'Cormorant Garamond',Georgia,serif",doom:"'Russo One','Arial Narrow',sans-serif",fallout:"'IBM Plex Mono','Courier New',monospace",ac:"'Cinzel',Georgia,serif",re:"'Barlow Condensed','Arial Narrow',sans-serif",rdr:"'Roboto Slab',Georgia,serif",farcry:"'Archivo Black',Impact,sans-serif"};
 const franchiseVisualStyles={operator911:'dispatch',poolians:'club',aWayOut:'cinematic',actingLessons:'stage',alienSwarm:'scifi',back4Blood:'horror',blackwake:'naval',bloons:'playful',brotato:'arcade',chivalry:'medieval',detroit:'cyber',domeKeeper:'mining',fear:'horror',gameDevTycoon:'studio',garrysMod:'sandbox',hallsOfTorment:'dungeon',hotlineMiami:'neon',injustice:'heroic',killingFloor:'horror',kingdomCome:'medieval',madMax:'wasteland',mecchaChameleon:'mech',medalOfHonor:'military',noMoreRoom:'horror',pubg:'military',rocketLeague:'sports',ryse:'roman',civilization:'strategy',siGame:'quiz',sniperGhostWarrior:'stealth',superhot:'minimal',swordsSandals:'arena',terraria:'pixel',bindingIsaac:'surreal',lastStand:'survival',ultimateZombieDefense:'survival',unturned:'voxel',vampireSurvivors:'gothic',warThunder:'military',wardogs:'tactical'};
@@ -169,7 +171,7 @@ function persistDatabase(){
   catch(error){console.error('GAME ARCHIVE: сохранение не удалось',error);showToast('Не удалось сохранить данные');return false}
 }
 function save(){franchiseGames[activeFranchise]=games;return persistDatabase()}
-function renderStats(){
+function renderStats({refreshDetails=true}={}){
   const all=franchiseOrder.flatMap(id=>franchiseGames[id]||[]);
   const counts=getCounts(all);
   const ratings=Object.fromEntries(ratingLabels.map(label=>[label,all.filter(game=>game.rating===label).length]));
@@ -190,7 +192,7 @@ function renderStats(){
   document.getElementById('legend-done').textContent=counts.done;
   document.getElementById('legend-playing').textContent=counts.playing;
   document.getElementById('legend-not-started').textContent=counts.notStarted;
-  renderGenreStats();renderActivity();
+  if(refreshDetails){renderGenreStats();renderActivity()}
 }
 function renderGenreStats(){
   const rows=franchiseOrder.map(id=>({genre:franchises[id].genre,total:franchiseGames[id].length})).sort((a,b)=>b.total-a.total);
@@ -231,9 +233,12 @@ function renderGtaGames(){
 }
 function updateGame(id,key,value){
   const game=games.find(item=>item.id===id);if(!game)return;
-  if(key==='status'&&!statuses.includes(value)){showToast('Неизвестный статус');renderGames();return}
-  if(key==='rating'&&value!==''&&!ratingLabels.includes(value)){showToast('Выбери: Хорошо, Нормально или Плохо');renderGames();return}
-  if(key==='hours'&&value!==''&&(!Number.isFinite(Number(value))||Number(value)<0)){showToast('Время должно быть не меньше нуля');renderGames();return}
+  const fieldPrefix=activeFranchise==='gta'?'gta-':'';
+  const field=document.getElementById(`${fieldPrefix}${key}-${id}`);
+  const restoreField=()=>{if(field)field.value=game[key]??''};
+  if(key==='status'&&!statuses.includes(value)){showToast('Неизвестный статус');restoreField();return}
+  if(key==='rating'&&value!==''&&!ratingLabels.includes(value)){showToast('Выбери: Хорошо, Нормально или Плохо');restoreField();return}
+  if(key==='hours'&&value!==''&&(!Number.isFinite(Number(value))||Number(value)<0)){showToast('Время должно быть не меньше нуля');restoreField();return}
   game[key]=key==='hours'&&value!==''?Number(value):value;
   if(key==='status'&&value==='В процессе'&&!game.startedAt)game.startedAt=new Date().toISOString().slice(0,10);
   if(key==='status'&&value==='Пройдена'){
@@ -241,13 +246,15 @@ function updateGame(id,key,value){
     if(!game.finishedAt)game.finishedAt=new Date().toISOString().slice(0,10);
   }
   game.updatedAt=new Date().toISOString();
-  if(!save()){renderGames();return}
-  renderStats();renderFranchiseStats();renderGames();
+  if(!save())return;
+  renderStats({refreshDetails:false});renderFranchiseStats();
   if(!document.getElementById('game-detail-page').classList.contains('hidden'))renderGameDetail();
   showToast('Запись обновлена');
 }
-function filterSeries(query){if(typeof query==='string')document.getElementById('series-search').value=query;renderDirectory()}
+function filterSeries(query){clearTimeout(seriesSearchTimer);seriesSearchTimer=0;if(typeof query==='string')document.getElementById('series-search').value=query;renderDirectory()}
+function scheduleSeriesFilter(query){clearTimeout(seriesSearchTimer);seriesSearchTimer=setTimeout(()=>filterSeries(query),150)}
 function renderCollection(mode='library'){
+  if(mode==='library'){clearTimeout(collectionSearchTimer);collectionSearchTimer=0}
   const favoritesOnly=mode==='favorites';
   const host=document.getElementById(favoritesOnly?'favorites-grid':'library-grid');
   const all=franchiseOrder.flatMap(id=>franchiseGames[id].map(game=>({id,game,franchise:franchises[id]})));
@@ -263,6 +270,7 @@ function renderCollection(mode='library'){
   document.getElementById(favoritesOnly?'favorites-empty':'library-empty').classList.toggle('hidden',items.length>0);
   host.innerHTML=items.map(({id,game,franchise})=>{const cover=getGameCoverUrl(id,game);return `<article class="collection-card"><div class="collection-cover"><img class="collection-art" src="${escapeHtml(cover)}" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${escapeHtml(new URL(getFranchiseArtwork(id),document.baseURI).href)}'"><span class="collection-status">${escapeHtml(game.status)}</span><button class="collection-favorite" type="button" onclick="toggleFavorite('${id}',${game.id})" aria-label="${game.favorite?'Убрать из избранного':'Добавить в избранное'}">${game.favorite?'★':'✦'}</button></div><div class="collection-card-copy"><button class="collection-title-button" type="button" onclick="openGameDetails('${id}',${game.id})">${escapeHtml(game.name)}</button><div class="collection-series">${escapeHtml(franchise.name)} · ${escapeHtml(game.year)}</div><div class="collection-meta"><span>${game.rating?`${escapeHtml(game.rating)}`:'Без оценки'}</span><span>${game.hours?`${formatNumber(game.hours)} ч`:'—'}</span></div><div class="collection-card-actions"><button type="button" onclick="openGameDialog(${game.id},'${id}')">Редактировать</button><button type="button" onclick="deleteGame(${game.id},'${id}')">Удалить</button></div></div></article>`}).join('');
 }
+function scheduleCollectionFilter(mode='library'){clearTimeout(collectionSearchTimer);collectionSearchTimer=setTimeout(()=>renderCollection(mode),150)}
 function renderGameDetail(){
   const game=franchiseGames[detailFranchiseId]?.find(item=>item.id===detailGameId);
   if(!game)return;
