@@ -1,6 +1,6 @@
 const franchiseOrder=['coj','gta','witcher','doom','fallout','ac','re','rdr','farcry',...Object.keys(extraFranchises)];
 const statuses=['Не начата','В процессе','Пройдена','Заброшена','На паузе'];
-const ratingLabels=['Хорошо','Нормально','Плохо'];
+const ratingCriteria=[['gameplay','Геймплей'],['story','Сюжет'],['graphics','Графика и визуал'],['sound','Музыка и звук'],['atmosphere','Атмосфера']];
 const storageKey='gameArchiveDatabaseV1';
 let activeFranchise='coj';
 let franchiseGames=loadDatabase();
@@ -15,6 +15,8 @@ let detailGameId=null;
 let detailFranchiseId='coj';
 let seriesSearchTimer=0;
 let collectionSearchTimer=0;
+let ratingPopoverContext=null;
+let ratingDialogDraft={rating:'',scores:emptyRatingScores()};
 const franchiseArtwork={coj:'assets/coj-frontier-clean.png',gta:'assets/gta-night-drive.png',witcher:'assets/witcher-continent.png',doom:'assets/doom-mars-gate.png',fallout:'assets/fallout-wasteland.png',ac:'assets/assassins-rooftops.png',re:'assets/resident-evidence.png',rdr:'assets/rdr-frontier.png',farcry:'assets/farcry-outpost.png',sevenDays:'assets/series-7-days.png',battlefield:'assets/series-battlefield.png',ark:'assets/series-ark.png',bioshock:'assets/series-bioshock.png',borderlands:'assets/series-borderlands.png',callOfDuty:'assets/series-call-of-duty.png',counterStrike:'assets/series-counter-strike.png',dayOfDefeat:'assets/series-day-of-defeat.png',dayz:'assets/series-dayz.png',deadIsland:'assets/series-dead-island.png',deepRock:'assets/series-deep-rock.png',halfLife:'assets/series-half-life.png',metro:'assets/series-metro.png',mountBlade:'assets/series-mount-blade.png',elderScrolls:'assets/series-elder-scrolls.png',walkingDead:'assets/series-walking-dead.png',middleEarth:'assets/series-middle-earth.png',slayTheSpire:'assets/series-slay-spire.png',other:'assets/series-other.png'};
 const franchiseDisplayFonts={coj:"'Roboto Slab',Georgia,serif",gta:"'Barlow Condensed','Arial Narrow',sans-serif",witcher:"'Cormorant Garamond',Georgia,serif",doom:"'Russo One','Arial Narrow',sans-serif",fallout:"'IBM Plex Mono','Courier New',monospace",ac:"'Cinzel',Georgia,serif",re:"'Barlow Condensed','Arial Narrow',sans-serif",rdr:"'Roboto Slab',Georgia,serif",farcry:"'Archivo Black',Impact,sans-serif"};
 const franchiseVisualStyles={operator911:'dispatch',poolians:'club',aWayOut:'cinematic',actingLessons:'stage',alienSwarm:'scifi',back4Blood:'horror',blackwake:'naval',bloons:'playful',brotato:'arcade',chivalry:'medieval',detroit:'cyber',domeKeeper:'mining',fear:'horror',gameDevTycoon:'studio',garrysMod:'sandbox',hallsOfTorment:'dungeon',hotlineMiami:'neon',injustice:'heroic',killingFloor:'horror',kingdomCome:'medieval',madMax:'wasteland',mecchaChameleon:'mech',medalOfHonor:'military',noMoreRoom:'horror',pubg:'military',rocketLeague:'sports',ryse:'roman',civilization:'strategy',siGame:'quiz',sniperGhostWarrior:'stealth',superhot:'minimal',swordsSandals:'arena',terraria:'pixel',bindingIsaac:'surreal',lastStand:'survival',ultimateZombieDefense:'survival',unturned:'voxel',vampireSurvivors:'gothic',warThunder:'military',wardogs:'tactical'};
@@ -31,10 +33,107 @@ function getFranchiseArtwork(seriesId){
 function getGameCoverUrl(seriesId,game){const source=gameCoverSources[seriesId]?.[game.name];if(typeof source==='number')return 'https://cdn.akamai.steamstatic.com/steam/apps/'+source+'/header.jpg';return source||getFranchiseArtwork(seriesId)}
 
 
-function seedGames(id){return franchises[id].games.map((g,i)=>({id:i+1,name:g[0],year:g[1],order:g[2],platforms:g[3],status:'Не начата',rating:'',hours:'',favorite:false,notes:'',startedAt:'',finishedAt:'',achievements:'',updatedAt:''}))}
-function normalizeRating(value){if(ratingLabels.includes(value))return value;const score=Number(value);if(value!==''&&Number.isFinite(score)&&score>=1&&score<=10)return score>=8?'Хорошо':score>=5?'Нормально':'Плохо';return ''}
-function ratingOptionsMarkup(selected=''){return `<option value="" ${selected===''?'selected':''}>Без оценки</option>`+ratingLabels.map(value=>`<option value="${escapeHtml(value)}" ${selected===value?'selected':''}>${escapeHtml(value)}</option>`).join('')}
-function renderRatingSelect(game,id,label){return `<select id="${escapeHtml(id)}" aria-label="${escapeHtml(label)}" onchange="updateGame(${game.id},'rating',this.value)">${ratingOptionsMarkup(game.rating)}</select>`}
+function seedGames(id){return franchises[id].games.map((g,i)=>({id:i+1,name:g[0],year:g[1],order:g[2],platforms:g[3],status:'Не начата',rating:'',scores:emptyRatingScores(),hours:'',favorite:false,notes:'',startedAt:'',finishedAt:'',achievements:'',updatedAt:''}))}
+function emptyRatingScores(){return Object.fromEntries(ratingCriteria.map(([key])=>[key,'']))}
+function normalizeScores(value){const source=value&&typeof value==='object'?value:{};return Object.fromEntries(ratingCriteria.map(([key])=>{const score=Number(source[key]);return [key,source[key]!==''&&source[key]!==null&&Number.isInteger(score)&&score>=1&&score<=5?score:'']}))}
+function calculateRating(scores){const values=ratingCriteria.map(([key])=>scores?.[key]).filter(value=>value!==''&&value!==null&&Number.isFinite(Number(value))).map(Number);return values.length?Math.round(values.reduce((sum,value)=>sum+value,0)/values.length*10)/10:''}
+function normalizeRating(value){const legacy={Хорошо:4.5,Нормально:3.5,Плохо:2};if(value===null||value===undefined||value==='')return '';if(typeof value==='string'&&Object.hasOwn(legacy,value.trim()))return legacy[value.trim()];const score=Number(value);if(!Number.isFinite(score))return '';const normalized=score>5?score/2:score;return normalized>=1&&normalized<=5?Math.round(normalized*10)/10:''}
+function formatRating(value){return Number(value).toFixed(1)}
+function russianCountWord(count,forms){return forms[new Intl.PluralRules('ru').select(count)]||forms.other}
+function isRated(game){return game?.rating!==''&&Number.isFinite(Number(game?.rating))&&Number(game.rating)>=1&&Number(game.rating)<=5}
+function renderRatingBadge(game,franchiseId,extraClass=''){const rated=isRated(game);return `<button type="button" class="rating-badge ${extraClass}" data-rating-franchise="${escapeHtml(franchiseId)}" data-rating-game="${game.id}" aria-haspopup="dialog" aria-expanded="false" aria-controls="rating-popover" aria-label="${rated?`Оценка ${formatRating(game.rating)} из 5`: `Оценить ${escapeHtml(game.name)}`}" onclick="openRatingCalculator(this,'${escapeHtml(franchiseId)}',${game.id})">${rated?`✦ ${formatRating(game.rating)}`:'Оценить'}</button>`}
+function setRatingBadge(button,rating){if(!button)return;const rated=rating!==''&&rating!==null&&Number.isFinite(Number(rating));button.textContent=rated?`✦ ${formatRating(rating)}`:'Оценить';button.setAttribute('aria-label',rated?`Оценка ${formatRating(rating)} из 5`:'Оценить игру')}
+function normalizeGameRatings(game){const scores=normalizeScores(game.scores);const computed=calculateRating(scores);return {scores,rating:computed!==''?computed:normalizeRating(game.rating)}}
+function getRatingState(){
+  if(!ratingPopoverContext)return null;
+  if(ratingPopoverContext.mode==='dialog')return ratingDialogDraft;
+  return franchiseGames[ratingPopoverContext.franchiseId]?.find(game=>game.id===ratingPopoverContext.gameId)||null;
+}
+function renderRatingCalculator(){
+  const state=getRatingState();if(!state)return;
+  const game=ratingPopoverContext.gameId===null?null:franchiseGames[ratingPopoverContext.franchiseId]?.find(item=>item.id===ratingPopoverContext.gameId);
+  document.getElementById('rating-popover-title').textContent=game?.name||document.getElementById('game-name').value.trim()||'Оценка игры';
+  const score=state.rating;
+  document.getElementById('rating-popover-total').textContent=isRated({rating:score})?`Итоговый балл · ${formatRating(score)} / 5`:'Выбери оценки по критериям';
+  document.getElementById('rating-criteria').innerHTML=ratingCriteria.map(([key,label])=>`<div class="rating-criterion"><span>${label}</span><div class="rating-choice-row">${[1,2,3,4,5].map(value=>`<button type="button" class="rating-choice ${Number(state.scores[key])===value?'selected':''}" aria-pressed="${Number(state.scores[key])===value}" aria-label="${label}: ${value} из 5" onclick="setRatingCriterion('${key}',${value})">${value}</button>`).join('')}</div></div>`).join('');
+}
+function ratingCalculatorIsOpen(popover=document.getElementById('rating-popover')){return !!popover?.matches(':popover-open')}
+function positionRatingCalculator(){
+  const popover=document.getElementById('rating-popover');
+  if(!ratingCalculatorIsOpen(popover)||!ratingPopoverContext?.anchor?.isConnected)return;
+  const rect=ratingPopoverContext.anchor.getBoundingClientRect();
+  const width=popover.offsetWidth;
+  const height=popover.offsetHeight;
+  const left=Math.max(12,Math.min(window.innerWidth-width-12,rect.left));
+  const below=rect.bottom+8;
+  const top=below+height<=window.innerHeight-12?below:Math.max(12,rect.top-height-8);
+  popover.style.left=`${left}px`;popover.style.top=`${top}px`;
+}
+function openRatingCalculator(anchor,franchiseId,gameId,mode='game'){
+  const numericId=gameId===null||gameId===undefined||gameId===''?null:Number(gameId);
+  const game=numericId===null?null:franchiseGames[franchiseId]?.find(item=>item.id===numericId);
+  if(mode!=='dialog'&&!game)return;
+  if(ratingPopoverContext?.anchor===anchor){closeRatingCalculator();return}
+  ratingPopoverContext?.anchor?.setAttribute('aria-expanded','false');
+  if(mode==='dialog'&&game)ratingDialogDraft={rating:game.rating??'',scores:normalizeScores(game.scores)};
+  ratingPopoverContext={franchiseId,gameId:numericId,mode,anchor};
+  anchor.setAttribute('aria-expanded','true');
+  renderRatingCalculator();
+  const popover=document.getElementById('rating-popover');
+  if(!ratingCalculatorIsOpen(popover))popover.showPopover();
+  positionRatingCalculator();
+}
+function closeRatingCalculator(){
+  const popover=document.getElementById('rating-popover');
+  if(ratingCalculatorIsOpen(popover))popover.hidePopover();
+  ratingPopoverContext?.anchor?.setAttribute('aria-expanded','false');
+  ratingPopoverContext=null;
+}
+function updateRatingBadges(franchiseId,gameId,rating){
+  document.querySelectorAll('.rating-badge[data-rating-franchise][data-rating-game]').forEach(button=>{
+    if(button.dataset.ratingFranchise===franchiseId&&Number(button.dataset.ratingGame)===Number(gameId))setRatingBadge(button,rating);
+  });
+}
+function commitRatingScores(scores){
+  const context=ratingPopoverContext;if(!context)return;
+  const cleanScores=normalizeScores(scores);
+  const rating=calculateRating(cleanScores);
+  if(context.mode==='dialog'&&context.gameId===null){
+    ratingDialogDraft={rating,scores:cleanScores};
+    setRatingBadge(document.getElementById('game-rating'),rating);
+    renderRatingCalculator();
+    return;
+  }
+  const game=franchiseGames[context.franchiseId]?.find(item=>item.id===context.gameId);if(!game)return;
+  game.scores=cleanScores;game.rating=rating;game.updatedAt=new Date().toISOString();
+  if(context.franchiseId===activeFranchise)games=franchiseGames[context.franchiseId];
+  if(context.mode==='dialog')ratingDialogDraft={rating,scores:cleanScores};
+  if(!persistDatabase())return;
+  updateRatingBadges(context.franchiseId,game.id,rating);
+  if(context.mode==='dialog')setRatingBadge(document.getElementById('game-rating'),rating);
+  renderStats();
+  if(context.franchiseId===activeFranchise)renderFranchiseStats();
+  if(detailFranchiseId===context.franchiseId&&detailGameId===game.id&&!document.getElementById('game-detail-page').classList.contains('hidden'))renderGameDetail();
+  renderRatingCalculator();
+}
+function setRatingCriterion(key,value){
+  if(!ratingCriteria.some(([criterion])=>criterion===key)||!Number.isInteger(value)||value<1||value>5)return;
+  const state=getRatingState();if(!state)return;
+  commitRatingScores({...state.scores,[key]:value});
+}
+function resetRatingScores(){commitRatingScores(emptyRatingScores())}
+function bindRatingCalculatorEvents(){
+  document.addEventListener('pointerdown',event=>{
+    const popover=document.getElementById('rating-popover');
+    if(!ratingCalculatorIsOpen(popover)||popover.contains(event.target)||event.target.closest?.('.rating-badge'))return;
+    closeRatingCalculator();
+  },true);
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&ratingCalculatorIsOpen()){event.preventDefault();closeRatingCalculator()}
+  });
+  window.addEventListener('resize',positionRatingCalculator);
+  window.addEventListener('scroll',event=>{const popover=document.getElementById('rating-popover');if(ratingCalculatorIsOpen(popover)&&!popover.contains(event.target))closeRatingCalculator()},true);
+}
 function normalizeGames(id,rows){
   const defaults=seedGames(id);
   const source=Array.isArray(rows)?rows:defaults;
@@ -45,12 +144,13 @@ function normalizeGames(id,rows){
     const hours=Number(item.hours);
     const year=Number(item.year??fallback.year);
     const timestamp=typeof item.updatedAt==='string'?Date.parse(item.updatedAt):NaN;
+    const ratingData=normalizeGameRatings(item);
     return {...item,id:Number.isSafeInteger(numericId)&&numericId>0?numericId:index+1,
       name:String(item.name??fallback.name??`Игра ${index+1}`),
       year:Number.isFinite(year)&&year>0?year:'',
       order:String(item.order??fallback.order??''),platforms:String(item.platforms??fallback.platforms??''),
       status:statuses.includes(item.status)?item.status:'Не начата',
-      rating:normalizeRating(item.rating),
+      ...ratingData,
       hours:item.hours!==''&&Number.isFinite(hours)&&hours>=0?hours:'',
       favorite:item.favorite===true,notes:String(item.notes??''),startedAt:String(item.startedAt??''),finishedAt:String(item.finishedAt??''),achievements:String(item.achievements??''),
       updatedAt:Number.isFinite(timestamp)?new Date(timestamp).toISOString():''};
@@ -69,7 +169,7 @@ function loadDatabase(){
   const savedDatabase=savedRecord?.franchises||null;
   const savedVersion=Number(savedRecord?.version||0);
   const needsSeedMerge=savedVersion<3;
-  const needsRatingMigration=savedVersion<4;
+  const needsRatingMigration=savedVersion<5;
   let legacyOtherRows=Array.isArray(savedDatabase?.other)?savedDatabase.other:[];
   if(!legacyOtherRows.length){try{const old=localStorage.getItem('gameArchive_other');if(old)legacyOtherRows=JSON.parse(old)}catch(error){console.warn('GAME ARCHIVE: не удалось перенести общую серию',error)}}
   const result={};
@@ -89,7 +189,7 @@ function loadDatabase(){
       result[id]=needsSeedMerge?mergeMissingSeedGames(id,rows):normalizeGames(id,rows);
     }else result[id]=normalizeGames(id,null);
   }
-  if(needsSeedMerge||needsRatingMigration)try{localStorage.setItem(storageKey,JSON.stringify({version:4,updatedAt:new Date().toISOString(),franchises:result}))}catch(error){console.warn('GAME ARCHIVE: не удалось сохранить обновлённый список игр',error)}
+  if(needsSeedMerge||needsRatingMigration)try{localStorage.setItem(storageKey,JSON.stringify({version:5,updatedAt:new Date().toISOString(),franchises:result}))}catch(error){console.warn('GAME ARCHIVE: не удалось сохранить обновлённый список игр',error)}
   return result;
 }
 function getGames(){return franchiseGames[activeFranchise]||[]}
@@ -121,9 +221,22 @@ function renderDirectory(){
   document.getElementById('franchise-grid').innerHTML=items.map(({id,franchise:f,count})=>`<article tabindex="0" role="button" data-search="${escapeHtml((f.name+' '+f.genre+' '+f.tag).toLocaleLowerCase('ru'))}" class="series-card ${f.theme}" style="--series-art:url('${escapeHtml(new URL(getFranchiseArtwork(id),document.baseURI).href)}');--card-accent:${f.accent||'var(--accent)'};--series-display:${getFranchiseDisplayFont(f)}" onclick="showPage('series','${id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showPage('series','${id}')}"><div class="card-content"><span class="tag">${escapeHtml(f.tag)}</span><h3>${escapeHtml(f.name)}</h3><p>${escapeHtml(f.description)}</p><div class="card-meta"><span><b>${String(count.total).padStart(2,'0')}</b> ИГР</span><span>${escapeHtml(f.genre)}</span><span>${count.progress}% ПРОЙДЕНО</span></div></div></article>`).join('');
   document.getElementById('search-empty').classList.toggle('hidden',items.length>0);
 }
-function renderSidebar(){
-  const colors={coj:'#c99a59',gta:'#f0b52e',witcher:'#a9b9b1',doom:'#e04c35',fallout:'#d9b84d',ac:'#c5d0d5',re:'#b94a43',rdr:'#ce7848',farcry:'#c9b64e'};
-  document.getElementById('franchise-nav').innerHTML=franchiseOrder.map(id=>`<button title="${escapeHtml(franchises[id].name)}" data-franchise="${id}" onclick="showPage('series','${id}')"><i style="--dot:${franchises[id].accent||colors[id]||'#829bb8'}"></i>${escapeHtml(franchises[id].name)}</button>`).join('');
+function renderSidebarResults(query){
+  const input=document.getElementById('sidebar-search');
+  const host=document.getElementById('sidebar-results');
+  const search=String(query??input.value).trim().toLocaleLowerCase('ru');
+  const allGames=franchiseOrder.flatMap(id=>(franchiseGames[id]||[]).map(game=>({id,game,franchise:franchises[id]})));
+  if(!search){
+    const top=allGames.filter(item=>isRated(item.game)).sort((a,b)=>Number(b.game.rating)-Number(a.game.rating)||a.game.name.localeCompare(b.game.name,'ru')).slice(0,7);
+    if(!top.length){host.innerHTML='<p class="sidebar-empty">Оцени игры, чтобы здесь появился твой личный топ</p>';return}
+    host.innerHTML=top.map(({id,game,franchise})=>`<button type="button" class="sidebar-result" onclick="openGameDetails('${id}',${game.id})"><span class="sidebar-result-copy"><strong>${escapeHtml(game.name)}</strong><small>${escapeHtml(franchise.name)}</small></span><b class="sidebar-result-score">★ ${formatRating(game.rating)}</b></button>`).join('');
+    return;
+  }
+  const series=franchiseOrder.filter(id=>franchises[id].name.toLocaleLowerCase('ru').includes(search)).map(id=>({type:'series',id,name:franchises[id].name,franchise:franchises[id]}));
+  const matchingGames=allGames.filter(({game,franchise})=>game.name.toLocaleLowerCase('ru').includes(search)||franchise.name.toLocaleLowerCase('ru').includes(search)).map(item=>({type:'game',...item,name:item.game.name}));
+  const results=[...series,...matchingGames].sort((a,b)=>a.type===b.type?a.name.localeCompare(b.name,'ru'):a.type==='series'?-1:1);
+  if(!results.length){host.innerHTML='<p class="sidebar-empty">Совпадений не найдено.</p>';return}
+  host.innerHTML=results.map(item=>item.type==='series'?`<button type="button" class="sidebar-result sidebar-result-series" onclick="showPage('series','${item.id}')"><span class="sidebar-result-copy"><strong>${escapeHtml(item.name)}</strong><small>Серия · ${franchiseGames[item.id].length} игр</small></span><b class="sidebar-result-type">СЕРИЯ</b></button>`:`<button type="button" class="sidebar-result" onclick="openGameDetails('${item.id}',${item.game.id})"><span class="sidebar-result-copy"><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(item.franchise.name)}</small></span><b class="sidebar-result-score">${isRated(item.game)?`★ ${formatRating(item.game.rating)}`:'ИГРА'}</b></button>`).join('');
 }
 function applyFranchiseTheme(franchise){
   if(franchise?.accent){document.body.style.setProperty('--accent',franchise.accent);document.body.style.setProperty('--accent-soft',franchise.accentSoft||franchise.accent)}
@@ -162,23 +275,24 @@ function loadFranchise(id){
   renderGames();renderFranchiseStats();
 }
 function persistDatabase(){
-  try{localStorage.setItem(storageKey,JSON.stringify({version:4,updatedAt:new Date().toISOString(),franchises:franchiseGames}));return true}
+  try{localStorage.setItem(storageKey,JSON.stringify({version:5,updatedAt:new Date().toISOString(),franchises:franchiseGames}));return true}
   catch(error){console.error('GAME ARCHIVE: сохранение не удалось',error);showToast('Не удалось сохранить данные');return false}
 }
 function save(){franchiseGames[activeFranchise]=games;return persistDatabase()}
 function renderStats({refreshDetails=true}={}){
   const all=franchiseOrder.flatMap(id=>franchiseGames[id]||[]);
   const counts=getCounts(all);
-  const ratings=Object.fromEntries(ratingLabels.map(label=>[label,all.filter(game=>game.rating===label).length]));
-  const rated=Object.values(ratings).reduce((sum,count)=>sum+count,0);
+  const rated=all.filter(isRated);
+  const average=rated.length?rated.reduce((sum,game)=>sum+Number(game.rating),0)/rated.length:'';
   const hours=all.reduce((sum,game)=>sum+(Number(game.hours)||0),0);
   document.getElementById('total-count').textContent=counts.total;
   document.getElementById('done-count').textContent=counts.done;
   document.getElementById('playing-count').textContent=counts.playing;
   document.getElementById('not-started-count').textContent=counts.notStarted;
   document.getElementById('total-hours').textContent=`${formatNumber(hours)} ч`;
-  document.getElementById('average-rating').textContent=rated?`${ratings['Хорошо']} · ${ratings['Нормально']} · ${ratings['Плохо']}`:'—';
-  document.getElementById('rating-note').textContent=rated?'Хорошо · нормально · плохо':'пока нет оценок';
+  document.getElementById('average-rating').textContent=rated.length?`${formatRating(average)} / 5`:'—';
+  const ratedForm=new Intl.PluralRules('ru').select(rated.length);
+  document.getElementById('rating-note').textContent=`${rated.length} ${({one:'игра оценена',few:'игры оценены',many:'игр оценено',other:'игры оценены'})[ratedForm]}`;
   document.getElementById('progress-count').textContent=`${counts.progress}%`;
   document.getElementById('done-percent').textContent=`${counts.progress}%`;
   document.getElementById('journey-label').textContent=`${counts.done} из ${counts.total} игр пройдено`;
@@ -187,6 +301,7 @@ function renderStats({refreshDetails=true}={}){
   document.getElementById('legend-done').textContent=counts.done;
   document.getElementById('legend-playing').textContent=counts.playing;
   document.getElementById('legend-not-started').textContent=counts.notStarted;
+  renderSidebarResults();
   if(refreshDetails){renderGenreStats();renderActivity()}
 }
 function renderGenreStats(){
@@ -198,7 +313,7 @@ function renderActivity(){
   const recent=franchiseOrder.flatMap(id=>franchiseGames[id].filter(game=>game.updatedAt).map(game=>({game,franchise:franchises[id]}))).sort((a,b)=>Date.parse(b.game.updatedAt)-Date.parse(a.game.updatedAt)).slice(0,5);
   const host=document.getElementById('activity-list');
   if(!recent.length){host.innerHTML='<div class="dashboard-empty">Здесь появятся последние изменения статусов, оценок и времени прохождения.</div>';return}
-  host.innerHTML=recent.map(({game,franchise})=>`<div class="activity-item"><div class="activity-main"><div class="activity-game">${escapeHtml(game.name)}</div><div class="activity-series">${escapeHtml(franchise.name)} · ${new Date(game.updatedAt).toLocaleDateString('ru-RU')}</div></div><div class="activity-status">${escapeHtml(game.status)}${game.rating?` · ${escapeHtml(game.rating)}`:''}</div></div>`).join('');
+  host.innerHTML=recent.map(({game,franchise})=>`<div class="activity-item"><div class="activity-main"><div class="activity-game">${escapeHtml(game.name)}</div><div class="activity-series">${escapeHtml(franchise.name)} · ${new Date(game.updatedAt).toLocaleDateString('ru-RU')}</div></div><div class="activity-status">${escapeHtml(game.status)}${isRated(game)?` · ✦ ${formatRating(game.rating)}`:''}</div></div>`).join('');
 }
 function renderFranchiseStats(){
   const games=getGames();
@@ -219,7 +334,7 @@ function renderGames(){
       <div class="series-file-content"><div class="series-file-era">${escapeHtml(game.order||'ЗАПИСЬ СЕРИИ')}</div><h3>${escapeHtml(game.name)}</h3><div class="series-file-platforms">${escapeHtml(game.platforms||'Платформы не указаны')}</div></div>
       <div class="series-file-controls">
         <label class="series-control-status">Статус<select id="status-${game.id}" aria-label="Статус ${escapeHtml(game.name)}" onchange="updateGame(${game.id},'status',this.value)">${statuses.map(status=>`<option ${game.status===status?'selected':''}>${status}</option>`).join('')}</select></label>
-        <label>Оценка${renderRatingSelect(game,'rating-'+game.id,'Оценка '+game.name)}</label>
+        <label class="series-control-rating">Оценка${renderRatingBadge(game,activeFranchise)}</label>
         <label>Часы<input id="hours-${game.id}" type="number" min="0" step="0.5" placeholder="0" value="${escapeHtml(game.hours)}" aria-label="Время игры ${escapeHtml(game.name)}" onchange="updateGame(${game.id},'hours',this.value)"></label>
       </div>
       <div class="series-file-actions"><button type="button" class="${game.favorite?'is-favorite':''}" aria-pressed="${game.favorite}" onclick="toggleFavorite('${activeFranchise}',${game.id})">${game.favorite?'★ В избранном':'✦ В избранное'}</button><button type="button" onclick="openGameDialog(${game.id},'${activeFranchise}')">Редактировать</button><button type="button" onclick="deleteGame(${game.id},'${activeFranchise}')">Удалить</button></div>
@@ -234,7 +349,6 @@ function updateGame(id,key,value){
   const field=document.getElementById(`${key}-${id}`);
   const restoreField=()=>{if(field)field.value=game[key]??''};
   if(key==='status'&&!statuses.includes(value)){showToast('Неизвестный статус');restoreField();return}
-  if(key==='rating'&&value!==''&&!ratingLabels.includes(value)){showToast('Выбери: Хорошо, Нормально или Плохо');restoreField();return}
   if(key==='hours'&&value!==''&&(!Number.isFinite(Number(value))||Number(value)<0)){showToast('Время должно быть не меньше нуля');restoreField();return}
   game[key]=key==='hours'&&value!==''?Number(value):value;
   if(key==='status'&&value==='В процессе'&&!game.startedAt)game.startedAt=new Date().toISOString().slice(0,10);
@@ -265,7 +379,10 @@ function renderCollection(mode='library'){
   host.classList.toggle('list-view',!favoritesOnly&&collectionView==='list');
   document.getElementById(favoritesOnly?'favorites-count':'library-count').textContent=items.length;
   document.getElementById(favoritesOnly?'favorites-empty':'library-empty').classList.toggle('hidden',items.length>0);
-  host.innerHTML=items.map(({id,game,franchise})=>{const cover=getGameCoverUrl(id,game);return `<article class="collection-card"><div class="collection-cover"><img class="collection-art" src="${escapeHtml(cover)}" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${escapeHtml(new URL(getFranchiseArtwork(id),document.baseURI).href)}'"><span class="collection-status">${escapeHtml(game.status)}</span><button class="collection-favorite" type="button" onclick="toggleFavorite('${id}',${game.id})" aria-label="${game.favorite?'Убрать из избранного':'Добавить в избранное'}">${game.favorite?'★':'✦'}</button></div><div class="collection-card-copy"><button class="collection-title-button" type="button" onclick="openGameDetails('${id}',${game.id})">${escapeHtml(game.name)}</button><div class="collection-series">${escapeHtml(franchise.name)} · ${escapeHtml(game.year)}</div><div class="collection-meta"><span>${game.rating?`${escapeHtml(game.rating)}`:'Без оценки'}</span><span>${game.hours?`${formatNumber(game.hours)} ч`:'—'}</span></div><div class="collection-card-actions"><button type="button" onclick="openGameDialog(${game.id},'${id}')">Редактировать</button><button type="button" onclick="deleteGame(${game.id},'${id}')">Удалить</button></div></div></article>`}).join('');
+  host.innerHTML=items.map(({id,game,franchise})=>{
+    const cover=getGameCoverUrl(id,game);
+    return `<article class="collection-card"><div class="collection-cover"><img class="collection-art" src="${escapeHtml(cover)}" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${escapeHtml(new URL(getFranchiseArtwork(id),document.baseURI).href)}'"><span class="collection-status">${escapeHtml(game.status)}</span><button class="collection-favorite" type="button" onclick="toggleFavorite('${id}',${game.id})" aria-label="${game.favorite?'Убрать из избранного':'Добавить в избранное'}">${game.favorite?'★':'✦'}</button></div><div class="collection-card-copy"><button class="collection-title-button" type="button" onclick="openGameDetails('${id}',${game.id})">${escapeHtml(game.name)}</button><div class="collection-series">${escapeHtml(franchise.name)} · ${escapeHtml(game.year)}</div><div class="collection-meta">${renderRatingBadge(game,id,'rating-badge-compact')}<span>${game.hours?`${formatNumber(game.hours)} ч`:'—'}</span></div><div class="collection-card-actions"><button type="button" onclick="openGameDialog(${game.id},'${id}')">Редактировать</button><button type="button" onclick="deleteGame(${game.id},'${id}')">Удалить</button></div></div></article>`;
+  }).join('');
 }
 function scheduleCollectionFilter(mode='library'){clearTimeout(collectionSearchTimer);collectionSearchTimer=setTimeout(()=>renderCollection(mode),150)}
 function renderGameDetail(){
@@ -279,7 +396,10 @@ function renderGameDetail(){
   document.getElementById('detail-subtitle').textContent=`${game.year||'Год неизвестен'} · ${game.order||franchise.genre}`;
   document.getElementById('detail-year').textContent=game.year||'—';
   document.getElementById('detail-status').textContent=game.status;
-  document.getElementById('detail-rating').textContent=game.rating?`${game.rating}`:'—';
+  const ratingBadge=document.getElementById('detail-rating');
+  ratingBadge.dataset.ratingFranchise=detailFranchiseId;
+  ratingBadge.dataset.ratingGame=String(game.id);
+  setRatingBadge(ratingBadge,game.rating);
   document.getElementById('detail-hours').textContent=`${formatNumber(game.hours)} ч`;
   document.getElementById('detail-platforms').textContent=game.platforms||'Не указаны';
   document.getElementById('detail-started').textContent=formatDate(game.startedAt);
@@ -301,7 +421,6 @@ function openGameDetails(franchiseId,id){
   document.getElementById('game-detail-page').style.setProperty('--series-display',getFranchiseDisplayFont(franchises[franchiseId]));
   document.getElementById('crumb-current').textContent=game.name.toUpperCase();
   for(const navId of ['nav-home','nav-series','nav-library','nav-favorites'])document.getElementById(navId).classList.remove('active');
-  document.querySelectorAll('.franchise-nav button').forEach(button=>button.classList.remove('active'));
   renderGameDetail();window.scrollTo({top:0,behavior:'smooth'});
 }
 function returnFromGameDetails(){
@@ -336,7 +455,11 @@ function openGameDialog(id=null,franchiseId=activeFranchise){
   document.getElementById('game-order').value=game?.order||'';
   document.getElementById('game-platforms').value=game?.platforms||'';
   document.getElementById('game-status').value=game?.status||'Не начата';
-  document.getElementById('game-rating').value=game?.rating||'';
+  ratingDialogDraft={rating:game?.rating??'',scores:normalizeScores(game?.scores)};
+  const ratingBadge=document.getElementById('game-rating');
+  ratingBadge.dataset.ratingFranchise=editingFranchiseId;
+  ratingBadge.dataset.ratingGame=game?String(game.id):'';
+  setRatingBadge(ratingBadge,ratingDialogDraft.rating);
   document.getElementById('game-hours').value=game?.hours??'';
   document.getElementById('game-started-at').value=game?.startedAt||'';
   document.getElementById('game-finished-at').value=game?.finishedAt||'';
@@ -345,24 +468,23 @@ function openGameDialog(id=null,franchiseId=activeFranchise){
   document.getElementById('game-dialog').showModal();
   document.getElementById('game-name').focus();
 }
-function closeGameDialog(){document.getElementById('game-dialog').close()}
+function closeGameDialog(){closeRatingCalculator();document.getElementById('game-dialog').close();ratingDialogDraft={rating:'',scores:emptyRatingScores()}}
 function submitGameDialog(){
   const name=document.getElementById('game-name').value.trim();
   const yearValue=document.getElementById('game-year').value;
-  const ratingValue=document.getElementById('game-rating').value;
   const hoursValue=document.getElementById('game-hours').value;
   const startedAt=document.getElementById('game-started-at').value;
   const finishedAt=document.getElementById('game-finished-at').value;
   const status=document.getElementById('game-status').value;
   if(!name){showToast('Добавь название игры');return}
-  if(ratingValue!==''&&!ratingLabels.includes(ratingValue)){showToast('Выбери: Хорошо, Нормально или Плохо');return}
   if(hoursValue!==''&&(!Number.isFinite(Number(hoursValue))||Number(hoursValue)<0)){showToast('Время должно быть не меньше нуля');return}
   const rows=franchiseGames[editingFranchiseId];
   let game=editingGameId===null?null:rows.find(item=>item.id===editingGameId);
-  if(!game){const nextId=Math.max(0,...rows.map(item=>Number(item.id)||0))+1;game={id:nextId,favorite:false,updatedAt:''};rows.push(game)}
+  if(!game){const nextId=Math.max(0,...rows.map(item=>Number(item.id)||0))+1;game={id:nextId,favorite:false,scores:emptyRatingScores(),updatedAt:''};rows.push(game)}
   const startDate=startedAt||(status==='В процессе'||status==='Пройдена'?new Date().toISOString().slice(0,10):'');
   const finishDate=finishedAt||(status==='Пройдена'?new Date().toISOString().slice(0,10):'');
-  Object.assign(game,{name,year:yearValue?Number(yearValue):'',order:document.getElementById('game-order').value.trim(),platforms:document.getElementById('game-platforms').value.trim(),status,rating:ratingValue,hours:hoursValue===''?'':Number(hoursValue),startedAt:startDate,finishedAt:finishDate,notes:document.getElementById('game-notes').value.trim(),achievements:document.getElementById('game-achievements').value.trim(),updatedAt:new Date().toISOString()});
+  const scores=normalizeScores(ratingDialogDraft.scores);
+  Object.assign(game,{name,year:yearValue?Number(yearValue):'',order:document.getElementById('game-order').value.trim(),platforms:document.getElementById('game-platforms').value.trim(),status,rating:calculateRating(scores)||ratingDialogDraft.rating,scores,hours:hoursValue===''?'':Number(hoursValue),startedAt:startDate,finishedAt:finishDate,notes:document.getElementById('game-notes').value.trim(),achievements:document.getElementById('game-achievements').value.trim(),updatedAt:new Date().toISOString()});
   if(editingFranchiseId===activeFranchise)games=rows;
   if(!persistDatabase())return;
   closeGameDialog();buildFranchiseCards();renderStats();renderCollection('library');renderCollection('favorites');
@@ -398,7 +520,6 @@ function showPage(page,id='coj'){
   else if(library){document.getElementById('crumb-current').textContent='ALL GAMES';document.body.dataset.theme='default';applyFranchiseTheme(null);renderCollection('library')}
   else if(favorites){document.getElementById('crumb-current').textContent='FAVORITES';document.body.dataset.theme='default';applyFranchiseTheme(null);renderCollection('favorites')}
   else loadFranchise(id);
-  document.querySelectorAll('.franchise-nav button').forEach(button=>button.classList.toggle('active',series&&button.dataset.franchise===activeFranchise));
   window.scrollTo({top:0,behavior:'smooth'});
 }
 function showToast(message){const toast=document.getElementById('toast');toast.textContent=message;toast.classList.add('show');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>toast.classList.remove('show'),2100)}
@@ -439,5 +560,5 @@ function importData(file){
   reader.readAsText(file);
 }
 try{if(localStorage.getItem('gameArchiveSidebarCollapsed')==='1')document.body.classList.add('sidebar-collapsed')}catch(error){console.warn('GAME ARCHIVE: не удалось прочитать вид панели',error)}
-buildFranchiseCards();renderSidebar();renderStats();renderCollection('library');renderCollection('favorites');
+bindRatingCalculatorEvents();buildFranchiseCards();renderSidebarResults('');renderStats();renderCollection('library');renderCollection('favorites');
 
