@@ -687,8 +687,8 @@ h1,h2,h3,h4,h5,h6 {
 #home-page .dashboard-stats .stat:nth-child(3) .card-sitter {
   position:absolute;
   z-index:5;
-  right:12px;
-  bottom:calc(100% - 122px);
+  right:10px;
+  bottom:calc(100% - 164px);
   width:250px;
   height:auto;
   overflow:visible;
@@ -700,14 +700,14 @@ h1,h2,h3,h4,h5,h6 {
 @media(max-width:1200px) {
   #home-page .dashboard-stats .stat:nth-child(3) .card-sitter {
     width:190px;
-    bottom:calc(100% - 92px)
+    bottom:calc(100% - 125px)
   }
 }
 
 @media(max-width:600px) {
   #home-page .dashboard-stats .stat:nth-child(3) .card-sitter {
     width:140px;
-    bottom:calc(100% - 68px)
+    bottom:calc(100% - 92px)
   }
 }
 

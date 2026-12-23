@@ -18,9 +18,7 @@ let collectionSearchTimer=0;
 let ratingPopoverContext=null;
 let ratingDialogDraft={rating:'',scores:emptyRatingScores(),ratedAt:''};
 const franchiseArtwork={coj:'assets/coj-frontier-clean.png',gta:'assets/gta-night-drive.png',witcher:'assets/witcher-continent.png',doom:'assets/doom-mars-gate.png',fallout:'assets/fallout-wasteland.png',ac:'assets/assassins-rooftops.png',re:'assets/resident-evidence.png',rdr:'assets/rdr-frontier.png',farcry:'assets/farcry-outpost.png',sevenDays:'assets/series-7-days.png',battlefield:'assets/series-battlefield.png',ark:'assets/series-ark.png',bioshock:'assets/series-bioshock.png',borderlands:'assets/series-borderlands.png',callOfDuty:'assets/series-call-of-duty.png',counterStrike:'assets/series-counter-strike.png',dayOfDefeat:'assets/series-day-of-defeat.png',dayz:'assets/series-dayz.png',deadIsland:'assets/series-dead-island.png',deepRock:'assets/series-deep-rock.png',halfLife:'assets/series-half-life.png',metro:'assets/series-metro.png',mountBlade:'assets/series-mount-blade.png',elderScrolls:'assets/series-elder-scrolls.png',walkingDead:'assets/series-walking-dead.png',middleEarth:'assets/series-middle-earth.png',slayTheSpire:'assets/series-slay-spire.png',other:'assets/series-other.png'};
-const franchiseDisplayFonts={coj:"'Roboto Slab',Georgia,serif",gta:"'Barlow Condensed','Arial Narrow',sans-serif",witcher:"'Cormorant Garamond',Georgia,serif",doom:"'Russo One','Arial Narrow',sans-serif",fallout:"'IBM Plex Mono','Courier New',monospace",ac:"'Cinzel',Georgia,serif",re:"'Barlow Condensed','Arial Narrow',sans-serif",rdr:"'Roboto Slab',Georgia,serif",farcry:"'Archivo Black',Impact,sans-serif"};
 const franchiseVisualStyles={operator911:'dispatch',poolians:'club',aWayOut:'cinematic',actingLessons:'stage',alienSwarm:'scifi',back4Blood:'horror',blackwake:'naval',bloons:'playful',brotato:'arcade',chivalry:'medieval',detroit:'cyber',domeKeeper:'mining',fear:'horror',gameDevTycoon:'studio',garrysMod:'sandbox',hallsOfTorment:'dungeon',hotlineMiami:'neon',injustice:'heroic',killingFloor:'horror',kingdomCome:'medieval',madMax:'wasteland',mecchaChameleon:'mech',medalOfHonor:'military',noMoreRoom:'horror',pubg:'military',rocketLeague:'sports',ryse:'roman',civilization:'strategy',siGame:'quiz',sniperGhostWarrior:'stealth',superhot:'minimal',swordsSandals:'arena',terraria:'pixel',bindingIsaac:'surreal',lastStand:'survival',ultimateZombieDefense:'survival',unturned:'voxel',vampireSurvivors:'gothic',warThunder:'military',wardogs:'tactical'};
-function getFranchiseDisplayFont(franchise){return franchise?.displayFont||franchiseDisplayFonts[franchise?.theme]||'var(--display)'}
 function getFranchiseArtwork(seriesId){
   if(franchiseArtwork[seriesId])return franchiseArtwork[seriesId];
   if(standaloneFranchiseArtworkPaths?.[seriesId])return standaloneFranchiseArtworkPaths[seriesId];
@@ -229,7 +227,7 @@ function renderDirectory(){
   if(sort==='name')items.sort((a,b)=>a.franchise.name.localeCompare(b.franchise.name,'ru'));
   if(sort==='games')items.sort((a,b)=>b.count.total-a.count.total||a.franchise.name.localeCompare(b.franchise.name,'ru'));
   if(sort==='progress')items.sort((a,b)=>b.count.progress-a.count.progress||a.franchise.name.localeCompare(b.franchise.name,'ru'));
-  document.getElementById('franchise-grid').innerHTML=items.map(({id,franchise:f,count})=>`<article tabindex="0" role="button" data-search="${escapeHtml((f.name+' '+f.genre+' '+f.tag).toLocaleLowerCase('ru'))}" class="series-card ${f.theme}" style="--series-art:url('${escapeHtml(new URL(getFranchiseArtwork(id),document.baseURI).href)}');--card-accent:${f.accent||'var(--accent)'};--series-display:${getFranchiseDisplayFont(f)}" onclick="showPage('series','${id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showPage('series','${id}')}"><div class="card-content"><span class="tag">${escapeHtml(f.tag)}</span><h3>${escapeHtml(f.name)}</h3><p>${escapeHtml(f.description)}</p><div class="card-meta"><span><b>${String(count.total).padStart(2,'0')}</b> ИГР</span><span>${escapeHtml(f.genre)}</span><span>${count.progress}% ПРОЙДЕНО</span></div></div></article>`).join('');
+  document.getElementById('franchise-grid').innerHTML=items.map(({id,franchise:f,count})=>`<article tabindex="0" role="button" data-search="${escapeHtml((f.name+' '+f.genre+' '+f.tag).toLocaleLowerCase('ru'))}" class="series-card ${f.theme}" style="--series-art:url('${escapeHtml(new URL(getFranchiseArtwork(id),document.baseURI).href)}');--card-accent:${f.accent||'var(--accent)'}" onclick="showPage('series','${id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showPage('series','${id}')}"><div class="card-content"><span class="tag">${escapeHtml(f.tag)}</span><h3>${escapeHtml(f.name)}</h3><p>${escapeHtml(f.description)}</p><div class="card-meta"><span><b>${String(count.total).padStart(2,'0')}</b> ИГР</span><span>${escapeHtml(f.genre)}</span><span>${count.progress}% ПРОЙДЕНО</span></div></div></article>`).join('');
   document.getElementById('search-empty').classList.toggle('hidden',items.length>0);
 }
 function renderSidebarResults(query){
@@ -249,11 +247,6 @@ function renderSidebarResults(query){
   if(!results.length){host.innerHTML='<p class="sidebar-empty">Совпадений не найдено.</p>';return}
   host.innerHTML=results.map(item=>item.type==='series'?`<button type="button" class="sidebar-result sidebar-result-series" onclick="showPage('series','${item.id}')"><span class="sidebar-result-copy"><strong>${escapeHtml(item.name)}</strong><small>Серия • ${franchiseGames[item.id].length} игр</small></span><b class="sidebar-result-type">СЕРИЯ</b></button>`:`<button type="button" class="sidebar-result" onclick="openGameDetails('${item.id}',${item.game.id})"><span class="sidebar-result-copy"><strong>${escapeHtml(item.name)}</strong><small>${isRated(item.game)?ratedDateLabel(item.game):(item.game.year||'Год неизвестен')}</small></span><b class="sidebar-result-score">${isRated(item.game)?`★ ${formatRating(item.game.rating)}`:'ИГРА'}</b></button>`).join('');
 }
-function applyFranchiseTheme(franchise){
-  if(franchise?.accent){document.body.style.setProperty('--accent',franchise.accent);document.body.style.setProperty('--accent-soft',franchise.accentSoft||franchise.accent)}
-  else{document.body.style.removeProperty('--accent');document.body.style.removeProperty('--accent-soft')}
-  document.body.style.setProperty('--series-display',getFranchiseDisplayFont(franchise));
-}
 function toggleSidebar(){
   const collapsed=document.body.classList.toggle('sidebar-collapsed');
   const control=document.getElementById('sidebar-toggle');
@@ -268,10 +261,9 @@ function loadFranchise(id){
   seriesPage.classList.remove(...franchiseOrder.map(franchiseId=>`${franchiseId}-page`));
   seriesPage.classList.add(`${id}-page`);
   seriesPage.dataset.visualStyle=franchiseVisualStyles[id]||'chronicle';
-  document.body.dataset.theme=f.theme;applyFranchiseTheme(f);
+  document.body.dataset.theme=f.theme;
   document.getElementById('franchise-hero').className='franchise-hero '+f.theme;
   document.getElementById('franchise-hero').style.backgroundImage=`linear-gradient(90deg,rgba(7,10,14,.91),rgba(7,10,14,.42) 48%,rgba(7,10,14,.08)),linear-gradient(0deg,rgba(5,7,10,.72),transparent 70%),url("${new URL(getFranchiseArtwork(id),document.baseURI).href}")`;
-  seriesPage.style.setProperty('--series-display',getFranchiseDisplayFont(f));
   document.getElementById('franchise-kicker').textContent=f.kicker;
   document.getElementById('franchise-title').innerHTML=f.short;
   const tagline=String(f.subtitle||'').trim();
@@ -428,8 +420,7 @@ function openGameDetails(franchiseId,id){
   detailFranchiseId=franchiseId;detailGameId=Number(id);
   for(const sectionId of ['home-page','directory-page','library-page','favorites-page','series-page'])document.getElementById(sectionId).classList.add('hidden');
   document.getElementById('game-detail-page').classList.remove('hidden');
-  document.body.dataset.theme=franchises[franchiseId].theme;applyFranchiseTheme(franchises[franchiseId]);
-  document.getElementById('game-detail-page').style.setProperty('--series-display',getFranchiseDisplayFont(franchises[franchiseId]));
+  document.body.dataset.theme=franchises[franchiseId].theme;
   document.getElementById('crumb-current').textContent=game.name.toUpperCase();
   for(const navId of ['nav-home','nav-series','nav-library','nav-favorites'])document.getElementById(navId).classList.remove('active');
   renderGameDetail();window.scrollTo({top:0,behavior:'smooth'});
@@ -526,10 +517,10 @@ function showPage(page,id='coj'){
   document.getElementById('nav-series').classList.toggle('active',directory||series);
   document.getElementById('nav-library').classList.toggle('active',library);
   document.getElementById('nav-favorites').classList.toggle('active',favorites);
-  if(home){document.getElementById('crumb-current').textContent='STATISTICS';document.body.dataset.theme='default';applyFranchiseTheme(null);renderStats()}
-  else if(directory){document.getElementById('crumb-current').textContent='ALL FRANCHISES';document.body.dataset.theme='default';applyFranchiseTheme(null);document.getElementById('series-search').value='';document.getElementById('genre-filter').value='';document.getElementById('series-sort').value='featured';filterSeries('')}
-  else if(library){document.getElementById('crumb-current').textContent='ALL GAMES';document.body.dataset.theme='default';applyFranchiseTheme(null);renderCollection('library')}
-  else if(favorites){document.getElementById('crumb-current').textContent='FAVORITES';document.body.dataset.theme='default';applyFranchiseTheme(null);renderCollection('favorites')}
+  if(home){document.getElementById('crumb-current').textContent='STATISTICS';document.body.dataset.theme='default';renderStats()}
+  else if(directory){document.getElementById('crumb-current').textContent='ALL FRANCHISES';document.body.dataset.theme='default';document.getElementById('series-search').value='';document.getElementById('genre-filter').value='';document.getElementById('series-sort').value='featured';filterSeries('')}
+  else if(library){document.getElementById('crumb-current').textContent='ALL GAMES';document.body.dataset.theme='default';renderCollection('library')}
+  else if(favorites){document.getElementById('crumb-current').textContent='FAVORITES';document.body.dataset.theme='default';renderCollection('favorites')}
   else loadFranchise(id);
   window.scrollTo({top:0,behavior:'smooth'});
 }
