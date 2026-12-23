@@ -320,6 +320,17 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   font:9px/1.4 var(--sans)
 }
 
+.sidebar-search input,.series-search input,.collection-search input {
+  border:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  outline:none
+}
+
+.sidebar-search:focus-within,.series-search:focus-within,.collection-search:focus-within {
+  border-color:var(--gold-light)
+}
+
 .sidebar-search input::placeholder {
   color:#766c60
 }
@@ -467,6 +478,9 @@ body.sidebar-collapsed .sidebar-discovery {
 }
 
 .crumb {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
   min-width:0;
   color:var(--muted);
   font:9px/1.5 'DM Mono',monospace;
@@ -474,9 +488,28 @@ body.sidebar-collapsed .sidebar-discovery {
   overflow-wrap:anywhere
 }
 
-.crumb span {
+.crumb-separator {
   padding:0 7px;
   color:var(--gold)
+}
+
+.crumb-link {
+  flex:0 0 auto;
+  padding:0;
+  border:0;
+  color:var(--muted);
+  background:none;
+  font:inherit;
+  letter-spacing:inherit;
+  text-align:left;
+  cursor:pointer;
+  transition:color .16s ease
+}
+
+.crumb-link:hover {
+  color:var(--gold-light);
+  text-decoration:underline;
+  text-underline-offset:3px
 }
 
 .crumb b {

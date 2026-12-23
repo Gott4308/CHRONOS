@@ -254,6 +254,18 @@ function toggleSidebar(){
   control.setAttribute('aria-label',collapsed?'Развернуть боковую панель':'Свернуть боковую панель');
   try{localStorage.setItem('gameArchiveSidebarCollapsed',collapsed?'1':'0')}catch(error){console.warn('GAME ARCHIVE: не удалось сохранить вид панели',error)}
 }
+function setBreadcrumb(current,parentLabel='',parentAction=null){
+  const parent=document.getElementById('crumb-parent');
+  const separator=document.getElementById('crumb-parent-separator');
+  const hasParent=Boolean(parentLabel&&parentAction);
+  document.getElementById('crumb-current').textContent=current;
+  parent.textContent=hasParent?parentLabel:'';
+  parent.hidden=!hasParent;
+  separator.hidden=!hasParent;
+  parent.onclick=hasParent?parentAction:null;
+  if(hasParent)parent.setAttribute('aria-label',`Открыть ${parentLabel}`);
+  else parent.removeAttribute('aria-label');
+}
 function loadFranchise(id){
   if(!franchises[id])id='coj';
   activeFranchise=id;games=getGames();const f=franchises[id];
@@ -274,7 +286,7 @@ function loadFranchise(id){
   document.getElementById('series-list-title').textContent='Хроника серии';
   document.getElementById('note-title').textContent='Записи из архива';
   document.getElementById('note-copy').textContent=f.note;
-  document.getElementById('crumb-current').textContent=f.name.toUpperCase();
+  setBreadcrumb(f.name.toUpperCase(),'ВСЕ СЕРИИ',()=>showPage('directory'));
   renderGames();renderFranchiseStats();
 }
 function persistDatabase(){
@@ -421,7 +433,7 @@ function openGameDetails(franchiseId,id){
   for(const sectionId of ['home-page','directory-page','library-page','favorites-page','series-page'])document.getElementById(sectionId).classList.add('hidden');
   document.getElementById('game-detail-page').classList.remove('hidden');
   document.body.dataset.theme=franchises[franchiseId].theme;
-  document.getElementById('crumb-current').textContent=game.name.toUpperCase();
+  setBreadcrumb(game.name.toUpperCase(),franchises[franchiseId].name.toUpperCase(),()=>showPage('series',franchiseId));
   for(const navId of ['nav-home','nav-series','nav-library','nav-favorites'])document.getElementById(navId).classList.remove('active');
   renderGameDetail();window.scrollTo({top:0,behavior:'smooth'});
 }
@@ -517,10 +529,10 @@ function showPage(page,id='coj'){
   document.getElementById('nav-series').classList.toggle('active',directory||series);
   document.getElementById('nav-library').classList.toggle('active',library);
   document.getElementById('nav-favorites').classList.toggle('active',favorites);
-  if(home){document.getElementById('crumb-current').textContent='STATISTICS';document.body.dataset.theme='default';renderStats()}
-  else if(directory){document.getElementById('crumb-current').textContent='ALL FRANCHISES';document.body.dataset.theme='default';document.getElementById('series-search').value='';document.getElementById('genre-filter').value='';document.getElementById('series-sort').value='featured';filterSeries('')}
-  else if(library){document.getElementById('crumb-current').textContent='ALL GAMES';document.body.dataset.theme='default';renderCollection('library')}
-  else if(favorites){document.getElementById('crumb-current').textContent='FAVORITES';document.body.dataset.theme='default';renderCollection('favorites')}
+  if(home){setBreadcrumb('STATISTICS');document.body.dataset.theme='default';renderStats()}
+  else if(directory){setBreadcrumb('ALL FRANCHISES');document.body.dataset.theme='default';document.getElementById('series-search').value='';document.getElementById('genre-filter').value='';document.getElementById('series-sort').value='featured';filterSeries('')}
+  else if(library){setBreadcrumb('ALL GAMES');document.body.dataset.theme='default';renderCollection('library')}
+  else if(favorites){setBreadcrumb('FAVORITES');document.body.dataset.theme='default';renderCollection('favorites')}
   else loadFranchise(id);
   window.scrollTo({top:0,behavior:'smooth'});
 }
