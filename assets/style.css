@@ -688,14 +688,20 @@ h1,h2,h3,h4,h5,h6 {
   position:absolute;
   z-index:5;
   right:12px;
-  bottom:calc(100% - 34px);
-  width:115px;
+  bottom:calc(100% - 48px);
+  width:165px;
   height:auto;
   overflow:visible;
   pointer-events:none;
-  filter:drop-shadow(0 6px 12px rgba(0,0,0,.9)) drop-shadow(0 0 3px rgba(200,169,110,.35));
-  transform-origin:50% 62%;
+  filter:contrast(1.18) brightness(1.08) saturate(1.2) drop-shadow(0 8px 12px rgba(0,0,0,.95));
+  transform-origin:70% 72%;
   animation:sitter-idle 5s ease-in-out infinite
+}
+
+#home-page .dashboard-stats .stat:nth-child(3)>.stat-label,
+#home-page .dashboard-stats .stat:nth-child(3)>.stat-value,
+#home-page .dashboard-stats .stat:nth-child(3)>.stat-note {
+  z-index:6
 }
 
 @media(min-width:1081px) {
@@ -705,8 +711,8 @@ h1,h2,h3,h4,h5,h6 {
 }
 
 @keyframes sitter-idle {
-  0%,100% { transform:translateY(0) rotate(-.4deg) }
-  50% { transform:translateY(-2px) rotate(.4deg) }
+  0%,100% { transform:rotate(-.2deg) }
+  50% { transform:rotate(.6deg) }
 }
 
 .stat::after {
@@ -2652,7 +2658,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 
   #home-page .dashboard-stats .stat:nth-child(3) .card-sitter {
     right:10px;
-    width:86px
+    width:124px
   }
 
   .series-file-controls {
