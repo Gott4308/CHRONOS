@@ -546,7 +546,8 @@ body.sidebar-collapsed .sidebar-discovery {
 .top-actions {
   display:flex;
   flex:0 0 auto;
-  gap:8px
+  gap:8px;
+  margin-left:auto
 }
 
 .btn,.collection-tools button,.collection-card-actions button,.series-file-actions button,.dialog-actions button,.detail-actions button,.sidebar-toggle {

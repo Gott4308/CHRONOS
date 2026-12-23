@@ -432,6 +432,7 @@ function openGameDetails(franchiseId,id){
   detailFranchiseId=franchiseId;detailGameId=Number(id);
   for(const sectionId of ['home-page','directory-page','library-page','favorites-page','series-page'])document.getElementById(sectionId).classList.add('hidden');
   document.getElementById('game-detail-page').classList.remove('hidden');
+  document.querySelector('.crumb').classList.remove('hidden');
   document.body.dataset.theme=franchises[franchiseId].theme;
   setBreadcrumb(game.name.toUpperCase(),franchises[franchiseId].name.toUpperCase(),()=>showPage('series',franchiseId));
   for(const navId of ['nav-home','nav-series','nav-library','nav-favorites'])document.getElementById(navId).classList.remove('active');
@@ -519,6 +520,7 @@ function deleteGame(id,franchiseId=activeFranchise){
 function showPage(page,id='coj'){
   currentPage=page;
   const home=page==='home',directory=page==='directory',library=page==='library',favorites=page==='favorites',series=!(home||directory||library||favorites);
+  document.querySelector('.crumb').classList.toggle('hidden',home);
   document.getElementById('home-page').classList.toggle('hidden',!home);
   document.getElementById('directory-page').classList.toggle('hidden',!directory);
   document.getElementById('library-page').classList.toggle('hidden',!library);
