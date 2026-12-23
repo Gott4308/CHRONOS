@@ -17,6 +17,7 @@ let seriesSearchTimer=0;
 let collectionSearchTimer=0;
 let ratingPopoverContext=null;
 let ratingDialogDraft={rating:'',scores:emptyRatingScores(),ratedAt:''};
+let pendingDeleteGame=null;
 const franchiseArtwork={coj:'assets/coj-frontier-clean.png',gta:'assets/gta-night-drive.png',witcher:'assets/witcher-continent.png',doom:'assets/doom-mars-gate.png',fallout:'assets/fallout-wasteland.png',ac:'assets/assassins-rooftops.png',re:'assets/resident-evidence.png',rdr:'assets/rdr-frontier.png',farcry:'assets/farcry-outpost.png',sevenDays:'assets/series-7-days.png',battlefield:'assets/series-battlefield.png',ark:'assets/series-ark.png',bioshock:'assets/series-bioshock.png',borderlands:'assets/series-borderlands.png',callOfDuty:'assets/series-call-of-duty.png',counterStrike:'assets/series-counter-strike.png',dayOfDefeat:'assets/series-day-of-defeat.png',dayz:'assets/series-dayz.png',deadIsland:'assets/series-dead-island.png',deepRock:'assets/series-deep-rock.png',halfLife:'assets/series-half-life.png',metro:'assets/series-metro.png',mountBlade:'assets/series-mount-blade.png',elderScrolls:'assets/series-elder-scrolls.png',walkingDead:'assets/series-walking-dead.png',middleEarth:'assets/series-middle-earth.png',slayTheSpire:'assets/series-slay-spire.png',other:'assets/series-other.png'};
 const franchiseVisualStyles={operator911:'dispatch',poolians:'club',aWayOut:'cinematic',actingLessons:'stage',alienSwarm:'scifi',back4Blood:'horror',blackwake:'naval',bloons:'playful',brotato:'arcade',chivalry:'medieval',detroit:'cyber',domeKeeper:'mining',fear:'horror',gameDevTycoon:'studio',garrysMod:'sandbox',hallsOfTorment:'dungeon',hotlineMiami:'neon',injustice:'heroic',killingFloor:'horror',kingdomCome:'medieval',madMax:'wasteland',mecchaChameleon:'mech',medalOfHonor:'military',noMoreRoom:'horror',pubg:'military',rocketLeague:'sports',ryse:'roman',civilization:'strategy',siGame:'quiz',sniperGhostWarrior:'stealth',superhot:'minimal',swordsSandals:'arena',terraria:'pixel',bindingIsaac:'surreal',lastStand:'survival',ultimateZombieDefense:'survival',unturned:'voxel',vampireSurvivors:'gothic',warThunder:'military',wardogs:'tactical'};
 function getFranchiseArtwork(seriesId){
@@ -62,6 +63,10 @@ function renderRatingCalculator(){
   document.getElementById('rating-popover-title').textContent=game?.name||document.getElementById('game-name').value.trim()||'Оценка игры';
   const score=state.rating;
   document.getElementById('rating-popover-total').textContent=isRated({rating:score})?`Итоговый балл · ${formatRating(score)} / 5`:'Выбери оценки по критериям';
+  const savedState=document.getElementById('rating-saved-state');
+  const isDraft=ratingPopoverContext.mode==='dialog'&&ratingPopoverContext.gameId===null&&ratingPopoverContext.draftChanged;
+  savedState.textContent=ratingPopoverContext.saved?'✓ Сохранено':isDraft?'✓ В форме':'';
+  savedState.classList.toggle('is-draft',isDraft);
   document.getElementById('rating-criteria').innerHTML=ratingCriteria.map(([key,label])=>`<div class="rating-criterion"><span>${label}</span><div class="rating-choice-row">${[1,2,3,4,5].map(value=>`<button type="button" class="rating-choice ${Number(state.scores[key])===value?'selected':''}" aria-pressed="${Number(state.scores[key])===value}" aria-label="${label}: ${value} из 5" onclick="setRatingCriterion('${key}',${value})">${value}</button>`).join('')}</div></div>`).join('');
 }
 function ratingCalculatorIsOpen(popover=document.getElementById('rating-popover')){return !!popover?.matches(':popover-open')}
@@ -83,7 +88,7 @@ function openRatingCalculator(anchor,franchiseId,gameId,mode='game'){
   if(ratingPopoverContext?.anchor===anchor){closeRatingCalculator();return}
   ratingPopoverContext?.anchor?.setAttribute('aria-expanded','false');
   if(mode==='dialog'&&game)ratingDialogDraft={rating:game.rating??'',scores:normalizeScores(game.scores),ratedAt:game.ratedAt||''};
-  ratingPopoverContext={franchiseId,gameId:numericId,mode,anchor};
+  ratingPopoverContext={franchiseId,gameId:numericId,mode,anchor,saved:false,draftChanged:false};
   anchor.setAttribute('aria-expanded','true');
   renderRatingCalculator();
   const popover=document.getElementById('rating-popover');
@@ -109,6 +114,7 @@ function commitRatingScores(scores){
   if(context.mode==='dialog'&&context.gameId===null){
     ratingDialogDraft={rating,scores:cleanScores,ratedAt};
     setRatingBadge(document.getElementById('game-rating'),rating);
+    context.draftChanged=true;
     renderRatingCalculator();
     return;
   }
@@ -116,7 +122,9 @@ function commitRatingScores(scores){
   game.scores=cleanScores;game.rating=rating;game.ratedAt=ratedAt;game.updatedAt=new Date().toISOString();
   if(context.franchiseId===activeFranchise)games=franchiseGames[context.franchiseId];
   if(context.mode==='dialog')ratingDialogDraft={rating,scores:cleanScores,ratedAt};
+  context.saved=false;
   if(!persistDatabase())return;
+  context.saved=true;
   updateRatingBadges(context.franchiseId,game.id,rating);
   if(context.mode==='dialog')setRatingBadge(document.getElementById('game-rating'),rating);
   renderStats();
@@ -254,6 +262,25 @@ function toggleSidebar(){
   control.setAttribute('aria-label',collapsed?'Развернуть боковую панель':'Свернуть боковую панель');
   try{localStorage.setItem('gameArchiveSidebarCollapsed',collapsed?'1':'0')}catch(error){console.warn('GAME ARCHIVE: не удалось сохранить вид панели',error)}
 }
+function toggleMobileSearch(force){
+  const open=typeof force==='boolean'?force:!document.body.classList.contains('mobile-search-open');
+  document.body.classList.toggle('mobile-search-open',open);
+  const button=document.getElementById('mobile-search-toggle');
+  button.setAttribute('aria-expanded',String(open));
+  button.setAttribute('aria-label',open?'Закрыть поиск':'Открыть поиск');
+  if(open){
+    renderSidebarResults(document.getElementById('sidebar-search').value);
+    requestAnimationFrame(()=>document.getElementById('sidebar-search').focus({preventScroll:true}));
+  }
+}
+document.addEventListener('pointerdown',event=>{
+  if(!document.body.classList.contains('mobile-search-open'))return;
+  if(event.target.closest?.('.sidebar-discovery,#mobile-search-toggle'))return;
+  toggleMobileSearch(false);
+},true);
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&document.body.classList.contains('mobile-search-open'))toggleMobileSearch(false);
+});
 function setBreadcrumb(current,parentLabel='',parentAction=null){
   const parent=document.getElementById('crumb-parent');
   const separator=document.getElementById('crumb-parent-separator');
@@ -320,9 +347,20 @@ function renderStats({refreshDetails=true}={}){
   if(refreshDetails){renderGenreStats();renderActivity()}
 }
 function renderGenreStats(){
-  const rows=franchiseOrder.map(id=>({genre:franchises[id].genre,total:franchiseGames[id].length})).sort((a,b)=>b.total-a.total);
+  const genreTotals=new Map();
+  franchiseOrder.forEach(id=>{
+    const genreLabels=[...new Set(String(franchises[id].genre||'').split(/[·\/|,]/).map(genre=>genre.trim()).filter(Boolean))];
+    const gameCount=(franchiseGames[id]||[]).length;
+    genreLabels.forEach(genre=>{
+      const key=genre.normalize('NFKC').toLocaleLowerCase('ru');
+      const row=genreTotals.get(key)||{genre,total:0};
+      row.total+=gameCount;
+      genreTotals.set(key,row);
+    });
+  });
+  const rows=[...genreTotals.values()].sort((a,b)=>b.total-a.total||a.genre.localeCompare(b.genre,'ru')).slice(0,10);
   const maximum=Math.max(1,...rows.map(row=>row.total));
-  document.getElementById('genre-list').innerHTML=rows.map(row=>`<div class="genre-row"><span title="${escapeHtml(row.genre)}">${escapeHtml(row.genre)}</span><div class="genre-bar" aria-label="${row.total} игр"><i style="width:${Math.round(row.total/maximum*100)}%"></i></div><strong>${row.total}</strong></div>`).join('');
+  document.getElementById('genre-list').innerHTML=rows.map(row=>`<div class="genre-row"><span title="${escapeHtml(row.genre)}">${escapeHtml(row.genre)}</span><div class="genre-bar" role="img" aria-label="${row.total} игр"><i style="width:${Math.round(row.total/maximum*100)}%"></i></div><strong>${row.total}</strong></div>`).join('');
 }
 function renderActivity(){
   const recent=franchiseOrder.flatMap(id=>franchiseGames[id].filter(game=>game.updatedAt).map(game=>({game,franchise:franchises[id]}))).sort((a,b)=>Date.parse(b.game.updatedAt)-Date.parse(a.game.updatedAt)).slice(0,5);
@@ -426,6 +464,7 @@ function renderGameDetail(){
   favorite.setAttribute('aria-pressed',String(game.favorite));
 }
 function openGameDetails(franchiseId,id){
+  toggleMobileSearch(false);
   const game=franchiseGames[franchiseId]?.find(item=>item.id===Number(id));
   if(!game){showToast('Игра не найдена');return}
   gameReturnPage=currentPage;gameReturnFranchise=activeFranchise;
@@ -509,7 +548,24 @@ function submitGameDialog(){
 }
 function deleteGame(id,franchiseId=activeFranchise){
   const rows=franchiseGames[franchiseId];const game=rows?.find(item=>item.id===id);if(!game)return;
-  if(!window.confirm(`Удалить «${game.name}» из архива?`))return;
+  pendingDeleteGame={id,franchiseId};
+  document.getElementById('delete-confirm-name').textContent=game.name;
+  document.getElementById('delete-confirm-dialog').showModal();
+}
+function cancelDeleteGame(){
+  pendingDeleteGame=null;
+  const dialog=document.getElementById('delete-confirm-dialog');
+  if(dialog.open)dialog.close();
+}
+function confirmDeleteGame(){
+  if(!pendingDeleteGame)return;
+  const {id,franchiseId}=pendingDeleteGame;
+  pendingDeleteGame=null;
+  const dialog=document.getElementById('delete-confirm-dialog');
+  if(dialog.open)dialog.close();
+  const rows=franchiseGames[franchiseId];
+  const game=rows?.find(item=>item.id===id);
+  if(!game)return;
   franchiseGames[franchiseId]=rows.filter(item=>item.id!==id);
   if(franchiseId===activeFranchise)games=franchiseGames[franchiseId];
   if(!persistDatabase())return;
@@ -518,6 +574,7 @@ function deleteGame(id,franchiseId=activeFranchise){
   showToast('Игра удалена');
 }
 function showPage(page,id='coj'){
+  toggleMobileSearch(false);
   currentPage=page;
   const home=page==='home',directory=page==='directory',library=page==='library',favorites=page==='favorites',series=!(home||directory||library||favorites);
   document.querySelector('.crumb').classList.toggle('hidden',home);
@@ -576,5 +633,6 @@ function importData(file){
   reader.readAsText(file);
 }
 try{if(localStorage.getItem('gameArchiveSidebarCollapsed')==='1')document.body.classList.add('sidebar-collapsed')}catch(error){console.warn('GAME ARCHIVE: не удалось прочитать вид панели',error)}
+document.getElementById('delete-confirm-dialog').addEventListener('close',()=>{pendingDeleteGame=null});
 bindRatingCalculatorEvents();buildFranchiseCards();renderSidebarResults('');renderStats();renderCollection('library');renderCollection('favorites');
 
