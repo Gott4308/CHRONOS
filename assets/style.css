@@ -680,6 +680,58 @@ h1,h2,h3,h4,h5,h6 {
   transition:transform .18s ease,opacity .18s ease
 }
 
+#home-page .dashboard-stats .stat:nth-child(3) {
+  overflow:visible
+}
+
+#home-page .dashboard-stats .stat:nth-child(3) .gothic-girl {
+  position:absolute;
+  z-index:5;
+  top:-46px;
+  right:22px;
+  width:104px;
+  height:104px;
+  overflow:visible;
+  pointer-events:none
+}
+
+.girl-legs,.girl-legs-trim {
+  transform-box:view-box;
+  transform-origin:55px 50px;
+  animation:gothic-leg-sway 6.5s ease-in-out infinite
+}
+
+.girl-hair,.girl-cloak-edge {
+  transform-box:view-box;
+  transform-origin:54px 27px;
+  animation:gothic-cloak-drift 7s ease-in-out infinite
+}
+
+.girl-lantern {
+  animation:gothic-lantern-glimmer 3.8s ease-in-out infinite
+}
+
+@media(min-width:1081px) {
+  .dashboard-stats {
+    margin-top:48px
+  }
+}
+
+@keyframes gothic-leg-sway {
+  0%,100% { transform:rotate(-1.5deg) }
+  50% { transform:rotate(2deg) }
+}
+
+@keyframes gothic-cloak-drift {
+  0%,100% { transform:rotate(-.7deg) }
+  50% { transform:rotate(1.3deg) }
+}
+
+@keyframes gothic-lantern-glimmer {
+  0%,100% { opacity:.78;filter:drop-shadow(0 0 2px rgba(185,28,28,.38)) }
+  50% { opacity:1;filter:drop-shadow(0 0 7px rgba(242,215,155,.52)) drop-shadow(0 0 4px rgba(185,28,28,.55)) }
+}
+
 .stat::after {
   position:absolute;
   z-index:0;
@@ -2268,6 +2320,10 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     grid-template-columns:repeat(2,minmax(0,1fr))
   }
 
+  .dashboard-stats {
+    row-gap:56px
+  }
+
   .dashboard-insights {
     grid-template-columns:repeat(2,minmax(0,1fr))
   }
@@ -2613,6 +2669,17 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 }
 
 @media(max-width:520px) {
+  .dashboard-stats {
+    row-gap:44px
+  }
+
+  #home-page .dashboard-stats .stat:nth-child(3) .gothic-girl {
+    top:-34px;
+    right:14px;
+    transform:scale(.75);
+    transform-origin:top right
+  }
+
   .series-file-controls {
     grid-template-columns:repeat(2,minmax(0,1fr))
   }
@@ -2740,6 +2807,10 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 
 @media(prefers-reduced-motion:reduce) {
   .chronos-watermark {
+    animation:none
+  }
+
+  .girl-legs,.girl-legs-trim,.girl-hair,.girl-cloak-edge,.girl-lantern {
     animation:none
   }
 
