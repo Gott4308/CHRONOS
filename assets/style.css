@@ -687,13 +687,28 @@ h1,h2,h3,h4,h5,h6 {
 #home-page .dashboard-stats .stat:nth-child(3) .card-sitter {
   position:absolute;
   z-index:5;
-  right:12px;
-  bottom:calc(100% - 145px);
-  width:330px;
+  right:4px;
+  bottom:calc(100% - 96px);
+  width:310px;
   height:auto;
   overflow:visible;
   pointer-events:none;
-  filter:contrast(1.18) brightness(1.08) saturate(1.2) drop-shadow(0 8px 12px rgba(0,0,0,.95))
+  filter:contrast(1.18) brightness(1.08) saturate(1.2) drop-shadow(0 8px 12px rgba(0,0,0,.95));
+  animation:none
+}
+
+@media(max-width:1199px) {
+  #home-page .dashboard-stats .stat:nth-child(3) .card-sitter {
+    width:210px;
+    bottom:calc(100% - 65px)
+  }
+}
+
+@media(max-width:600px) {
+  #home-page .dashboard-stats .stat:nth-child(3) .card-sitter {
+    width:150px;
+    bottom:calc(100% - 46px)
+  }
 }
 
 #home-page .dashboard-stats .stat:nth-child(3)>.stat-label,
@@ -2647,12 +2662,6 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 @media(max-width:520px) {
   .dashboard-stats {
     row-gap:44px
-  }
-
-  #home-page .dashboard-stats .stat:nth-child(3) .card-sitter {
-    right:10px;
-    bottom:calc(100% - 110px);
-    width:248px
   }
 
   .series-file-controls {
