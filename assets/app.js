@@ -204,16 +204,21 @@ function renderActivity(){
   host.innerHTML=recent.map(({game,franchise})=>`<div class="activity-item"><div class="activity-main"><div class="activity-game">${escapeHtml(game.name)}</div><div class="activity-series">${escapeHtml(franchise.name)} · ${new Date(game.updatedAt).toLocaleDateString('ru-RU')}</div></div><div class="activity-status">${escapeHtml(game.status)}${game.rating?` · ${escapeHtml(game.rating)}`:''}</div></div>`).join('');
 }
 function renderFranchiseStats(){
-  const count=getCounts(getGames());
+  const games=getGames();
+  const count=getCounts(games);
   document.getElementById('series-total').textContent=String(count.total).padStart(2,'0');
   document.getElementById('series-done').textContent=count.done;
   document.getElementById('series-playing').textContent=count.playing;
   document.getElementById('series-progress').textContent=`${count.progress}%`;
   if(activeFranchise==='gta'){
+    const years=games.map(game=>Number(game.year)).filter(year=>Number.isInteger(year)&&year>0);
+    const yearRange=years.length?`${Math.min(...years)}—${Math.max(...years)}`:'—';
     document.getElementById('gta-total').textContent=String(count.total).padStart(2,'0');
     document.getElementById('gta-done').textContent=count.done;
     document.getElementById('gta-progress').textContent=`${count.progress}%`;
     document.getElementById('gta-progress-bar').style.width=`${count.progress}%`;
+    document.getElementById('gta-year-range').textContent=yearRange;
+    document.getElementById('gta-chronology-count').textContent=`${count.total} ЗАПИСЕЙ`;
   }
 }
 function renderGames(){
