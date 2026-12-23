@@ -146,7 +146,6 @@ function loadFranchise(id){
   seriesPage.classList.add(`${id}-page`);
   seriesPage.dataset.visualStyle=franchiseVisualStyles[id]||'chronicle';
   document.getElementById('gta-layout').classList.toggle('hidden',!gta);
-  document.querySelector('.franchise-stats').classList.toggle('hidden',gta);
   document.querySelector('.archive-heading').classList.toggle('hidden',gta);
   document.getElementById('game-list').classList.toggle('hidden',gta);
   document.querySelector('.western-notes').classList.toggle('hidden',gta);
@@ -156,11 +155,10 @@ function loadFranchise(id){
   seriesPage.style.setProperty('--series-display',getFranchiseDisplayFont(f));
   document.getElementById('franchise-kicker').textContent=f.kicker;
   document.getElementById('franchise-title').innerHTML=f.short;
-  document.getElementById('franchise-subtitle').textContent=f.subtitle;
+  const tagline=String(f.subtitle||'').trim();
+  document.getElementById('franchise-subtitle').textContent=tagline.length>=20?tagline:f.name;
   document.getElementById('franchise-description').textContent=f.description;
   document.getElementById('franchise-stamp').textContent=f.stamp;
-  document.getElementById('archive-kicker').textContent=f.kicker;
-  document.getElementById('archive-title').textContent='Хроника серии';
   document.getElementById('note-title').textContent='Записи из архива';
   document.getElementById('note-copy').textContent=f.note;
   document.getElementById('crumb-current').textContent=f.name.toUpperCase();
@@ -210,18 +208,11 @@ function renderFranchiseStats(){
   const count=getCounts(games);
   document.getElementById('series-total').textContent=String(count.total).padStart(2,'0');
   document.getElementById('series-done').textContent=count.done;
-  document.getElementById('series-playing').textContent=count.playing;
   document.getElementById('series-progress').textContent=`${count.progress}%`;
-  if(activeFranchise==='gta'){
-    const years=games.map(game=>Number(game.year)).filter(year=>Number.isInteger(year)&&year>0);
-    const yearRange=years.length?`${Math.min(...years)}—${Math.max(...years)}`:'—';
-    document.getElementById('gta-total').textContent=String(count.total).padStart(2,'0');
-    document.getElementById('gta-done').textContent=count.done;
-    document.getElementById('gta-progress').textContent=`${count.progress}%`;
-    document.getElementById('gta-progress-bar').style.width=`${count.progress}%`;
-    document.getElementById('gta-year-range').textContent=yearRange;
-    document.getElementById('gta-chronology-count').textContent=`${count.total} ЗАПИСЕЙ`;
-  }
+  const years=[...new Set(games.map(game=>Number(game.year)).filter(year=>Number.isInteger(year)&&year>0))].sort((a,b)=>a-b);
+  const releaseLabel=years.length===1?`RELEASE YEAR · ${years[0]}`:years.length>1?`RELEASE RANGE · ${years[0]}—${years[years.length-1]}`:'RELEASE RANGE · —';
+  document.getElementById('franchise-range').textContent=releaseLabel;
+  document.getElementById('series-progress-bar').style.width=`${count.progress}%`;
 }
 function renderGames(){
   document.getElementById('game-list').innerHTML=games.map((game,index)=>`<article class="western-game"><div class="wanted-number">${String(index+1).padStart(2,'0')}</div><div class="western-game-info"><div class="western-name">${escapeHtml(game.name)}</div><div class="western-detail">${escapeHtml(game.year)} &nbsp;·&nbsp; ${escapeHtml(game.order)}<br>${escapeHtml(game.platforms)}</div><div class="game-row-actions"><button type="button" class="${game.favorite?'is-favorite':''}" onclick="toggleFavorite('${activeFranchise}',${game.id})" aria-label="${game.favorite?'Убрать из избранного':'Добавить в избранное'}">${game.favorite?'★':'✦'}</button><button type="button" onclick="openGameDialog(${game.id},'${activeFranchise}')" aria-label="Редактировать ${escapeHtml(game.name)}">✎</button><button type="button" onclick="deleteGame(${game.id},'${activeFranchise}')" aria-label="Удалить ${escapeHtml(game.name)}">×</button></div></div><div class="western-controls"><div class="western-field status"><label for="status-${game.id}">СТАТУС ПРОХОЖДЕНИЯ</label><select id="status-${game.id}" aria-label="Статус ${escapeHtml(game.name)}" onchange="updateGame(${game.id},'status',this.value)">${statuses.map(status=>`<option ${game.status===status?'selected':''}>${status}</option>`).join('')}</select></div><div class="western-field rating"><label for="rating-${game.id}">ОЦЕНКА</label>${renderRatingSelect(game,'rating-'+game.id,'Оценка '+game.name)}</div><div class="western-field hours"><label for="hours-${game.id}">ЧАСЫ</label><input id="hours-${game.id}" type="number" min="0" step="0.5" placeholder="0" value="${escapeHtml(game.hours)}" onchange="updateGame(${game.id},'hours',this.value)"></div></div></article>`).join('');
