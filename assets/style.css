@@ -689,13 +689,11 @@ h1,h2,h3,h4,h5,h6 {
   z-index:5;
   right:12px;
   bottom:calc(100% - 48px);
-  width:165px;
+  width:330px;
   height:auto;
   overflow:visible;
   pointer-events:none;
-  filter:contrast(1.18) brightness(1.08) saturate(1.2) drop-shadow(0 8px 12px rgba(0,0,0,.95));
-  transform-origin:70% 72%;
-  animation:sitter-idle 5s ease-in-out infinite
+  filter:contrast(1.18) brightness(1.08) saturate(1.2) drop-shadow(0 8px 12px rgba(0,0,0,.95))
 }
 
 #home-page .dashboard-stats .stat:nth-child(3)>.stat-label,
@@ -708,11 +706,6 @@ h1,h2,h3,h4,h5,h6 {
   .dashboard-stats {
     margin-top:48px
   }
-}
-
-@keyframes sitter-idle {
-  0%,100% { transform:rotate(-.2deg) }
-  50% { transform:rotate(.6deg) }
 }
 
 .stat::after {
@@ -2658,7 +2651,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 
   #home-page .dashboard-stats .stat:nth-child(3) .card-sitter {
     right:10px;
-    width:124px
+    width:248px
   }
 
   .series-file-controls {
@@ -2788,10 +2781,6 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 
 @media(prefers-reduced-motion:reduce) {
   .chronos-watermark {
-    animation:none
-  }
-
-  #home-page .dashboard-stats .stat:nth-child(3) .card-sitter {
     animation:none
   }
 
