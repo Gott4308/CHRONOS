@@ -165,6 +165,24 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   padding:6px 5px 22px
 }
 
+.brand-home {
+  display:flex;
+  flex:1 1 auto;
+  align-items:center;
+  gap:11px;
+  min-width:0;
+  padding:0;
+  border:0;
+  color:inherit;
+  background:transparent;
+  text-align:left
+}
+
+.brand-home:hover .brand-name {
+  color:#fff0ca;
+  text-shadow:0 0 16px rgba(200,169,110,.3)
+}
+
 .brand-mark {
   display:block;
   flex:0 0 42px;
@@ -175,10 +193,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 }
 
 .brand-copy {
+  display:block;
+  flex:1 1 auto;
   min-width:0
 }
 
 .brand-name {
+  display:block;
   color:var(--gold-light);
   font:600 13px/1.2 var(--gothic);
   letter-spacing:.16em;
@@ -186,6 +207,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 }
 
 .brand-sub {
+  display:block;
   margin-top:4px;
   color:var(--muted);
   font:8px/1.4 'DM Mono',monospace;
@@ -432,6 +454,10 @@ body.sidebar-collapsed .sidebar {
 body.sidebar-collapsed .brand {
   justify-content:center;
   padding-inline:0
+}
+
+body.sidebar-collapsed .brand-home {
+  justify-content:center
 }
 
 body.sidebar-collapsed .brand-copy,body.sidebar-collapsed .nav-label,body.sidebar-collapsed .nav-text,body.sidebar-collapsed .side-foot {
@@ -2723,6 +2749,10 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   .brand {
     gap:7px;
     padding:0
+  }
+
+  .brand-home {
+    gap:7px
   }
 
   .brand-mark {
