@@ -3087,3 +3087,165 @@ body::after {
 .collection-card:hover .collection-art {
   filter:saturate(1) contrast(1.04) brightness(1)
 }
+
+/* Diablo inspired: ash, forged iron, old bronze and ember light. */
+:root {
+  --bg:#070607;
+  --surface:#120e10;
+  --surface-raised:#1a1415;
+  --surface-soft:#0d0a0c;
+  --line:rgba(110,86,56,.66);
+  --line-strong:rgba(160,119,67,.82);
+  --text:#d6cbb9;
+  --muted:#8a7f73;
+  --gold:#8c6d46;
+  --gold-light:#f3e6d0;
+  --ruby:#7a0c0c;
+  --ruby-bright:#c91e1e;
+  --gothic-panel:linear-gradient(180deg,#161214 0%,#0d0a0c 100%)
+}
+
+body {
+  color:#d6cbb9;
+  background:#070607
+}
+
+body::before {
+  opacity:.12;
+  background-image:radial-gradient(circle at 17% 83%,rgba(255,118,45,.75) 0 1px,transparent 2px),radial-gradient(circle at 69% 71%,rgba(201,30,30,.6) 0 1px,transparent 2px),radial-gradient(circle at 88% 40%,rgba(255,167,74,.55) 0 1px,transparent 2px),radial-gradient(circle at 42% 56%,rgba(201,30,30,.55) 0 1px,transparent 2px),url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)'/%3E%3C/svg%3E");
+  background-size:240px 220px,310px 280px,390px 320px,470px 360px,180px 180px
+}
+
+body::after {
+  background:radial-gradient(ellipse at 50% -6%,rgba(74,8,8,.42),transparent 42%),radial-gradient(ellipse at 80% 6%,rgba(124,45,18,.2),transparent 27%),radial-gradient(ellipse at 50% 108%,rgba(74,8,8,.28),transparent 43%),radial-gradient(ellipse at 50% 50%,transparent 24%,rgba(0,0,0,.58) 72%,rgba(0,0,0,.9) 100%)
+}
+
+.chronos-watermark {
+  opacity:.035;
+  animation:none;
+  filter:drop-shadow(0 0 48px rgba(122,12,12,.18))
+}
+
+.sidebar,.stat,.dashboard-panel,.panel,.franchise-caseboard,.series-file,.game-detail-facts,.game-detail-notes,.collection-card,.series-card,.game-dialog,.delete-dialog,.rating-popover {
+  border:2px solid #050405;
+  background-color:#100c0e;
+  background-image:linear-gradient(180deg,#161214 0%,#0d0a0c 100%);
+  box-shadow:inset 0 2px 12px rgba(0,0,0,.85),inset 0 1px 0 rgba(235,200,140,.18),0 12px 30px rgba(0,0,0,.72),0 2px 0 rgba(110,86,56,.62)
+}
+
+.dashboard-panel,.franchise-caseboard,.game-detail-facts,.game-detail-notes,.rating-popover,.game-dialog,.delete-dialog,.game-detail-hero,.franchise-hero {
+  border-color:#6e5638;
+  box-shadow:inset 0 2px 12px rgba(0,0,0,.85),inset 0 1px 0 rgba(235,200,140,.25),0 14px 34px rgba(0,0,0,.78),0 2px 0 #050405
+}
+
+.stat,.series-file,.collection-card,.series-card {
+  border-color:rgba(110,86,56,.5)
+}
+
+.stat:hover,.series-file:hover,.collection-card:hover,.series-card:hover {
+  border-color:#9b7545;
+  box-shadow:inset 0 1px 0 rgba(243,230,208,.2),0 0 18px rgba(124,45,18,.2),0 14px 30px rgba(0,0,0,.8)
+}
+
+.stat-value,.franchise-caseboard-stats strong,.collection-count strong,.series-file-index strong {
+  color:#d6cbb9;
+  background:none;
+  -webkit-text-fill-color:currentColor;
+  text-shadow:0 3px 6px rgba(0,0,0,.95)
+}
+
+h1,h2,h3,.page-title,.franchise-title,.brand-name {
+  color:#f3e6d0;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  text-shadow:0 3px 6px rgba(0,0,0,.95)
+}
+
+.page-title,.franchise-title,.game-detail-copy h1,.stat-value,.progress-overview strong,.dashboard-total strong {
+  background:linear-gradient(180deg,#f3e6d0 4%,#b89358 68%,#71502f 100%);
+  background-clip:text;
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent
+}
+
+.btn,.nav button,.series-file-actions button,.collection-card-actions button,.rating-reset,.rating-done,.mobile-search-toggle,.collection-favorite,.detail-actions button {
+  border:1px solid #6e5638;
+  color:#d6cbb9;
+  background:linear-gradient(180deg,#241a19,#100c0e);
+  box-shadow:inset 0 1px 0 rgba(235,200,140,.18),inset 0 -3px 6px rgba(0,0,0,.7),0 3px 0 #050405;
+  transition:transform .12s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease
+}
+
+.btn:hover,.nav button:hover,.nav button.active,.series-file-actions button:hover,.collection-card-actions button:hover,.rating-reset:hover,.rating-done:hover,.mobile-search-toggle:hover,.detail-actions button:hover {
+  border-color:#b89358;
+  color:#f3e6d0;
+  background:linear-gradient(180deg,#4a1715,#1c1010);
+  box-shadow:inset 0 1px 0 rgba(255,222,170,.25),0 0 16px rgba(201,30,30,.24),0 3px 0 #050405
+}
+
+.btn:active,.nav button:active,.series-file-actions button:active,.collection-card-actions button:active,.rating-reset:active,.rating-done:active {
+  transform:translateY(2px);
+  box-shadow:inset 0 3px 7px rgba(0,0,0,.8),0 1px 0 #050405
+}
+
+.nav button::before {
+  background:linear-gradient(#ff6b35,#7a0c0c);
+  box-shadow:0 0 12px rgba(201,30,30,.8)
+}
+
+.nav button:hover,.nav button.active {
+  border-color:rgba(140,109,70,.7);
+  border-left-color:#c91e1e;
+  background:linear-gradient(90deg,rgba(122,12,12,.52),rgba(124,45,18,.12) 65%,transparent)
+}
+
+.dashboard-progress-line,.genre-bar,.progress-line,.franchise-progress-track {
+  position:relative;
+  border:2px solid #050405;
+  border-radius:1px;
+  background:linear-gradient(180deg,#050405,#160e0e);
+  box-shadow:inset 0 3px 9px rgba(0,0,0,.95),inset 0 1px 0 rgba(235,200,140,.16),0 1px 0 #6e5638
+}
+
+.dashboard-progress-line i,.genre-bar i,.progress-line i,.franchise-progress-track i {
+  background:linear-gradient(90deg,#2b0404,#7a0c0c 45%,#c91e1e 85%,#ff6b35);
+  box-shadow:inset 0 1px 2px rgba(255,190,115,.45),0 0 12px rgba(201,30,30,.38)
+}
+
+.dashboard-progress-line i::before,.genre-bar i::before,.progress-line i::before,.franchise-progress-track i::before {
+  position:absolute;
+  inset:0 0 auto;
+  height:38%;
+  content:"";
+  background:linear-gradient(180deg,rgba(255,226,194,.28),transparent);
+  pointer-events:none
+}
+
+.rating-popover::before,.franchise-caseboard::before,.game-detail-facts::before {
+  border-color:rgba(140,109,70,.54);
+  filter:drop-shadow(0 0 3px rgba(0,0,0,.9))
+}
+
+.rating-choice {
+  border:2px solid #4d3928;
+  color:#a99a85;
+  background:radial-gradient(circle at 35% 25%,#24191a,#080708 74%);
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.95),0 2px 0 #050405
+}
+
+.rating-choice:hover,.rating-choice.selected {
+  border-color:#c91e1e;
+  color:#f3e6d0;
+  background:radial-gradient(circle at 35% 25%,#b22a20,#4a0808 76%);
+  box-shadow:inset 0 1px 4px rgba(255,190,115,.38),0 0 15px rgba(201,30,30,.5),0 2px 0 #050405
+}
+
+.card-sitter {
+  filter:contrast(1.18) brightness(1.08) saturate(1.2) drop-shadow(0 8px 12px rgba(0,0,0,.95)) drop-shadow(0 0 8px rgba(201,30,30,.28))
+}
+
+.danger-action {
+  border-color:#9f2420!important;
+  background:linear-gradient(180deg,#771512,#26090a)!important;
+  box-shadow:inset 0 1px 0 rgba(255,155,100,.22),0 0 12px rgba(201,30,30,.18),0 3px 0 #050405
+}
