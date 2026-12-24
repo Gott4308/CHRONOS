@@ -2975,6 +2975,84 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 
 }
 
+/* Этап 2: единая иерархия материалов, читаемая кириллица и более ясные состояния. */
+:root { --micro-ink:#a89d8e; }
+.sidebar,.stat,.series-file,.collection-card,.series-card {
+  border-color:rgba(150,128,92,.22);
+  background-color:#100d0f;
+  box-shadow:inset 0 1px 0 rgba(235,200,140,.07),inset 0 0 0 1px rgba(0,0,0,.62),0 8px 22px rgba(0,0,0,.38);
+}
+.series-card { background-color:#100d0f; }
+.stat:hover,.series-file:hover,.collection-card:hover,.series-card:hover {
+  border-color:rgba(200,169,110,.56);
+  box-shadow:inset 0 1px 0 rgba(235,200,140,.13),inset 0 0 0 1px rgba(0,0,0,.58),0 12px 28px rgba(0,0,0,.5),0 0 16px rgba(200,169,110,.08);
+}
+.dashboard-panel,.franchise-caseboard,.game-detail-hero,.rating-popover {
+  border-color:rgba(159,125,72,.72);
+  box-shadow:inset 0 1px 0 rgba(246,218,165,.23),inset 0 0 0 3px rgba(5,4,5,.9),0 18px 36px rgba(0,0,0,.62);
+}
+.nav button:not(.active) { border-color:transparent; border-left-color:transparent; background:transparent; box-shadow:none; }
+.nav button:not(.active):hover { background:linear-gradient(90deg,rgba(139,30,36,.12),transparent 82%); border-color:transparent; color:var(--gold-light); }
+.nav button.active { border-left-color:#b68a51; background:linear-gradient(90deg,rgba(105,17,22,.55),rgba(37,18,17,.42) 72%,transparent); box-shadow:inset 0 1px 0 rgba(242,215,155,.12),inset 0 -1px 0 rgba(0,0,0,.55); }
+.btn,.rating-badge,.directory-select select,.sidebar-search,.series-search,.collection-search,input:not([type="checkbox"]),textarea {
+  border-color:rgba(150,128,92,.3);
+  background-color:#100d0f;
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.62),0 1px 0 rgba(218,190,143,.05);
+}
+.dashboard-stats .stat:nth-child(2) .stat-value { color:#e6c786; -webkit-text-fill-color:#e6c786; background:none; }
+.dashboard-stats .stat:nth-child(3) .stat-value { color:#dc9864; -webkit-text-fill-color:#dc9864; background:none; }
+.dashboard-stats .stat:nth-child(4) .stat-value,.dashboard-stats .stat:nth-child(5) .stat-value { color:#b8afa0; -webkit-text-fill-color:#b8afa0; background:none; }
+.stat-value { text-shadow:0 2px 5px rgba(0,0,0,.85); }
+.nav-label,.brand-sub,.side-foot,.eyebrow,.tag,.stat-label,.stat-note,.dashboard-panel-head>span,.card-meta,.series-file-index span,.series-file-index b,.series-file-era,.series-file-controls label,.series-game-count,.collection-status,.collection-series,.collection-meta,.directory-select>span,.sidebar-result-copy small,.detail-fact>span,.detail-achievements>span,.dialog-field,.rating-criterion>span,.franchise-caseboard-label,.franchise-caseboard-stats>div>span,.franchise-stamp,.progress-legend small,.activity-series,.activity-status {
+  font-size:11px;
+  color:var(--micro-ink);
+}
+.tag,.eyebrow,.nav-label,.series-file-index span,.franchise-caseboard-label,.franchise-stamp { letter-spacing:.09em; }
+.game-detail-hero { position:relative; }
+.game-detail-hero .detail-actions { position:absolute; z-index:3; top:18px; right:20px; display:flex; gap:8px; }
+.game-detail-copy { position:relative; z-index:1; padding-top:58px; }
+.game-detail-facts { gap:8px; padding:16px; border:1px solid rgba(150,128,92,.32); background:linear-gradient(180deg,#171316,#0d0a0c); }
+.detail-fact { min-width:0; min-height:82px; display:flex; flex-direction:column; justify-content:space-between; gap:10px; padding:13px; border:1px solid rgba(150,128,92,.27)!important; background:linear-gradient(145deg,rgba(45,37,34,.5),rgba(12,10,12,.94)); box-shadow:inset 0 1px 0 rgba(239,211,162,.08),inset 0 -8px 15px rgba(0,0,0,.24); }
+.detail-fact>span { display:flex; align-items:center; gap:7px; color:#b6a58c; font:11px/1.35 'DM Mono',monospace; letter-spacing:.08em; }
+.detail-fact>span .icon-svg { width:15px; height:15px; color:#c39b60; flex:0 0 auto; }
+.detail-fact>span>span { display:inline; color:inherit; font:inherit; }
+.detail-fact strong { margin-top:auto; font-size:16px; }
+.rating-popover { width:min(430px,calc(100vw - 24px)); padding:20px; background:radial-gradient(ellipse at 50% 0,rgba(89,54,34,.2),transparent 65%),linear-gradient(180deg,#1a1517,#0b090b); }
+.rating-popover-head { margin-bottom:16px; }
+.rating-criterion { padding:11px 0; border-bottom:1px solid rgba(168,142,96,.18); }
+.rating-criterion>span { display:block; margin-bottom:8px; font-size:12px; color:#c9bba5; }
+.rating-choice { width:38px; height:38px; border:1px solid #6b5438; background:linear-gradient(145deg,#272022,#0c090b); box-shadow:inset 0 1px 0 rgba(240,213,163,.12),inset 0 -3px 6px rgba(0,0,0,.75),0 3px 6px rgba(0,0,0,.45); clip-path:polygon(20% 0,80% 0,100% 20%,100% 80%,80% 100%,20% 100%,0 80%,0 20%); color:#c9bba5; font:600 15px/1 var(--display); }
+.rating-choice:hover { color:#f0d7a4; background:linear-gradient(145deg,#4a2824,#1b1112); }
+.rating-choice.selected { color:#fff0c8; border-color:#d0a965; background:linear-gradient(145deg,#9c2926,#4a1014 65%,#211011); box-shadow:inset 0 1px 0 rgba(255,230,174,.42),0 0 14px rgba(157,36,32,.42); }
+.rating-popover-footer { margin-top:15px; padding-top:13px; border-top:1px solid rgba(168,142,96,.3); }
+.rating-saved-state { color:#d5c28e; font-size:12px; }
+.favorites-empty-state,.sidebar-empty-state { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; min-height:174px; padding:25px; text-align:center; border:1px solid rgba(150,128,92,.3); background:radial-gradient(ellipse at 50% 0,rgba(117,39,35,.14),transparent 70%),linear-gradient(180deg,#171316,#0d0a0c); box-shadow:inset 0 1px 0 rgba(235,200,140,.1),inset 0 0 0 3px rgba(0,0,0,.35),0 12px 26px rgba(0,0,0,.4); }
+.favorites-empty-state { grid-column:1/-1; }
+.empty-state-icon { display:grid; place-items:center; width:42px; height:42px; color:#cba56a; border:1px solid rgba(200,169,110,.46); background:linear-gradient(145deg,#2c2020,#100c0e); box-shadow:inset 0 1px 0 rgba(255,230,174,.14),0 0 15px rgba(139,30,36,.16); }
+.empty-state-icon .icon-svg { width:21px; height:21px; }
+.favorites-empty-state strong,.sidebar-empty-state strong { color:#e6dbc8; font:600 19px/1.25 var(--serif); }
+.favorites-empty-state p,.sidebar-empty-state p { margin:0; max-width:440px; color:#a89d8e; font-size:13px; line-height:1.55; }
+.sidebar-empty-state { min-height:135px; padding:14px 10px; gap:6px; }
+.sidebar-empty-state strong { font-size:15px; }
+.sidebar-empty-state p { font-size:12px; }
+.collection-cover { aspect-ratio:16/8.7; }
+.collection-card-copy { padding:16px 17px 17px; }
+.collection-card-actions { display:grid; grid-template-columns:1fr auto; gap:8px; margin-top:12px; }
+.collection-card-actions button { min-height:34px; padding:7px 10px; border:1px solid rgba(150,128,92,.3); background:linear-gradient(180deg,#211b1b,#100c0e); color:#d8ccb8; }
+.collection-card-actions .collection-delete { border-color:rgba(139,30,36,.55); color:#d2a29a; background:linear-gradient(180deg,rgba(91,24,27,.56),#160c0e); }
+.collection-card-actions .collection-delete:hover { border-color:#9c3938; color:#f1d2c8; }
+@media(max-width:760px) {
+  .game-detail-hero .detail-actions { top:12px; right:12px; gap:6px; }
+  .game-detail-hero .detail-actions .btn { min-height:34px; padding:6px 9px; font-size:11px; }
+  .game-detail-copy { padding-top:60px; }
+  .rating-popover { padding:16px; }
+}
+@media(max-width:520px) {
+  .game-detail-hero .detail-actions { position:relative; top:auto; right:auto; justify-content:flex-end; padding:12px 12px 0; }
+  .game-detail-copy { padding-top:22px; }
+  .rating-choice { width:35px; height:35px; }
+}
+
 @media(max-width:390px) {
   .brand-sub {
     display:none
@@ -3249,3 +3327,336 @@ h1,h2,h3,.page-title,.franchise-title,.brand-name {
   background:linear-gradient(180deg,#771512,#26090a)!important;
   box-shadow:inset 0 1px 0 rgba(255,155,100,.22),0 0 12px rgba(201,30,30,.18),0 3px 0 #050405
 }
+
+/* First visual correction pass: restore franchise art and tighten archive cards. */
+.icon-svg {
+  display:inline-block;
+  flex:0 0 18px;
+  width:18px;
+  height:18px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.5;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  vertical-align:middle
+}
+
+.icon-rune {
+  color:var(--gold-light)
+}
+
+.nav .ico {
+  display:grid;
+  place-items:center
+}
+
+.sidebar-search>span,.series-search>span,.collection-search>span {
+  display:grid;
+  flex:0 0 18px;
+  place-items:center;
+  font-size:0
+}
+
+.sidebar-search .icon-svg,.series-search .icon-svg,.collection-search .icon-svg {
+  width:16px;
+  height:16px
+}
+
+.mobile-search-toggle .icon-svg {
+  width:19px;
+  height:19px
+}
+
+.top-actions .btn {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px
+}
+
+.top-actions .icon-svg {
+  width:15px;
+  height:15px
+}
+
+#home-page .dashboard-head .page-title {
+  max-width:100%;
+  font-size:clamp(24px,2.8vw,36px)
+}
+
+#home-page .dashboard-stats .stat:nth-child(3) .card-sitter {
+  width:230px;
+  bottom:calc(100% - 148px)
+}
+
+@media(max-width:1200px) {
+  #home-page .dashboard-stats .stat:nth-child(3) .card-sitter {
+    width:180px;
+    bottom:calc(100% - 118px)
+  }
+}
+
+@media(max-width:600px) {
+  #home-page .dashboard-stats .stat:nth-child(3) .card-sitter {
+    width:132px;
+    bottom:calc(100% - 88px)
+  }
+}
+
+.progress-status-breakdown {
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:8px;
+  margin-top:16px
+}
+
+.progress-status-breakdown span {
+  display:grid;
+  grid-template-columns:8px minmax(0,1fr);
+  grid-template-rows:auto auto;
+  align-items:center;
+  gap:5px 7px;
+  min-width:0;
+  padding:8px 7px;
+  border:1px solid rgba(110,86,56,.3);
+  background:linear-gradient(180deg,rgba(30,23,22,.58),rgba(8,7,9,.5))
+}
+
+.progress-status-breakdown i {
+  grid-row:1/3;
+  width:7px;
+  height:7px;
+  transform:rotate(45deg);
+  background:var(--status-color,var(--gold))
+}
+
+.progress-status-breakdown small {
+  overflow:hidden;
+  color:#b0a493;
+  font:10px/1.3 var(--sans);
+  text-overflow:ellipsis;
+  white-space:nowrap
+}
+
+.progress-status-breakdown b {
+  color:#ebe1ce;
+  font:600 16px/1.15 var(--display);
+  font-variant-numeric:lining-nums tabular-nums
+}
+
+.progress-status-breakdown .status-done {--status-color:#9cae84}
+.progress-status-breakdown .status-playing {--status-color:#c91e1e}
+.progress-status-breakdown .status-paused {--status-color:#c19a5e}
+.progress-status-breakdown .status-abandoned {--status-color:#74434a}
+.progress-status-breakdown .status-not-started {--status-color:#716d64}
+
+.series-card {
+  min-height:238px;
+  background-image:linear-gradient(90deg,rgba(7,6,7,.9) 0%,rgba(7,6,7,.64) 38%,rgba(7,6,7,.16) 100%),linear-gradient(0deg,rgba(7,6,9,.96) 0%,rgba(7,6,9,.55) 34%,rgba(7,6,9,.05) 76%),var(--series-art,url("assets/series-other.png"));
+  background-position:center,right center,center;
+  background-size:cover,cover,cover
+}
+
+.card-content {
+  padding:20px 22px 18px
+}
+
+.card-content h3 {
+  margin:9px 0 6px;
+  font-size:clamp(23px,1.9vw,30px)
+}
+
+.card-content p {
+  max-width:520px;
+  margin-bottom:10px;
+  line-height:1.55
+}
+
+.card-meta {
+  gap:7px 14px
+}
+
+.series-file {
+  grid-template-columns:72px minmax(0,1fr) 360px;
+  grid-template-rows:auto auto;
+  align-items:center;
+  gap:8px 20px;
+  min-height:145px;
+  padding:15px 17px
+}
+
+.series-file-index {
+  grid-column:1;
+  grid-row:1/3;
+  align-self:stretch;
+  min-height:0;
+  padding-right:13px
+}
+
+.series-file-content {
+  grid-column:2;
+  grid-row:1/3;
+  align-self:center;
+  padding-right:4px
+}
+
+.series-file-content h3 {
+  max-width:100%;
+  margin:8px 0 9px;
+  font-size:clamp(18px,1.5vw,24px);
+  line-height:1.22
+}
+
+.series-file-platforms {
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px
+}
+
+.platform-pill {
+  display:inline-flex;
+  align-items:center;
+  min-height:23px;
+  padding:3px 8px;
+  border:1px solid rgba(140,109,70,.34);
+  color:#c7b89e;
+  background:rgba(7,6,8,.52);
+  font:10px/1.3 var(--sans);
+  letter-spacing:.01em
+}
+
+.platform-empty {
+  color:var(--muted)
+}
+
+.series-file-controls {
+  grid-column:3;
+  grid-row:1;
+  grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(64px,.72fr);
+  align-self:end;
+  gap:7px
+}
+
+.series-file-controls label {
+  font-size:10px
+}
+
+.series-file-controls select,.series-file-controls input {
+  height:34px;
+  margin-top:5px;
+  padding-inline:7px;
+  font-size:11px
+}
+
+.series-file-actions {
+  grid-column:3;
+  grid-row:2;
+  align-self:start;
+  gap:6px;
+  margin:0;
+  padding-top:8px
+}
+
+.series-file-actions button {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  min-height:30px;
+  padding:5px 8px;
+  font-size:10px
+}
+
+.series-file-actions .icon-svg {
+  width:14px;
+  height:14px
+}
+
+.series-file-actions .series-file-delete {
+  margin-left:auto;
+  border-color:rgba(151,48,48,.42);
+  color:#c18b86;
+  background:linear-gradient(180deg,rgba(72,20,20,.48),rgba(20,10,11,.85))
+}
+
+.series-file-actions .series-file-delete:hover {
+  border-color:#a34a44;
+  color:#f0cbc2;
+  background:linear-gradient(180deg,#531816,#1c0c0d)
+}
+
+.rating-badge .icon-svg,.collection-favorite .icon-svg,.detail-actions .icon-svg,.activity-status .icon-svg,.sidebar-result-score .icon-svg {
+  width:13px;
+  height:13px
+}
+
+@media(max-width:1280px) {
+  .series-file {
+    grid-template-columns:64px minmax(0,1fr);
+    grid-template-rows:auto auto auto;
+    gap:10px 15px
+  }
+
+  .series-file-index {
+    grid-column:1;
+    grid-row:1/4
+  }
+
+  .series-file-content {
+    grid-column:2;
+    grid-row:1;
+  }
+
+  .series-file-controls {
+    grid-column:2;
+    grid-row:2;
+    max-width:620px
+  }
+
+  .series-file-actions {
+    grid-column:2;
+    grid-row:3
+  }
+}
+
+@media(max-width:760px) {
+  .progress-status-breakdown {
+    grid-template-columns:repeat(3,minmax(0,1fr))
+  }
+
+  .series-file {
+    grid-template-columns:50px minmax(0,1fr);
+    gap:9px 12px
+  }
+
+  .series-file-controls {
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:7px
+  }
+}
+
+@media(max-width:520px) {
+  .progress-status-breakdown {
+    grid-template-columns:repeat(2,minmax(0,1fr))
+  }
+
+  .series-file-controls {
+    grid-template-columns:repeat(2,minmax(0,1fr))
+  }
+
+  .series-file-controls .series-control-status {
+    grid-column:1/-1
+  }
+
+  .series-file-actions {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr))
+  }
+
+  .series-file-actions .series-file-delete {
+    margin-left:0
+  }
+}
+
+#favorites-empty.search-empty { padding:0; border:0; background:transparent; text-align:initial; }
